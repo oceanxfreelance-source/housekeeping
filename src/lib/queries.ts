@@ -69,3 +69,22 @@ export async function getDayActivity(propertyId?: string) {
     completed: t(done),
   };
 }
+
+/** Options for stay / task forms. */
+export async function getFormOptions() {
+  const supabase = await createClient();
+  const [props, { data: rooms }, { data: guests }, { data: stays }] = await Promise.all([
+    getProperties(),
+    supabase.from("room_overview").select("id,room_number,name,property_id,capacity,status").order("room_number"),
+    supabase.from("guests").select("id,full_name,phone").order("full_name").limit(2000),
+    supabase.from("stays").select("id,room_id,arrival_date,expected_checkout_date,status,guest:guests!stays_guest_id_owner_id_fkey(full_name)")
+      .in("status", ["reserved", "checked_in", "checked_out"]).order("arrival_date", { ascending: false }).limit(500),
+  ]);
+  return {
+    properties: props.map((p) => ({ id: p.id, name: p.name, today: todayIn(p.timezone) })),
+    rooms: (rooms as { id: string; room_number: string; name: string | null; property_id: string; capacity: number; status: string }[]) ?? [],
+    guests: (guests as { id: string; full_name: string; phone: string }[]) ?? [],
+    stays: ((stays as unknown as { id: string; room_id: string; arrival_date: string; expected_checkout_date: string; status: string; guest: { full_name: string } }[]) ?? [])
+      .map((s) => ({ id: s.id, room_id: s.room_id, label: `${s.guest.full_name} · ${s.arrival_date} → ${s.expected_checkout_date} (${s.status.replace("_", " ")})` })),
+  };
+}
