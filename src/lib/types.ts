@@ -7,6 +7,9 @@ export type MaintenanceStatus = "open" | "in_progress" | "resolved";
 export type BillingCycle = "monthly" | "annual";
 export type PaymentStatus = "submitted" | "verified" | "rejected";
 export type SubscriptionStatus = "trialing" | "pending_payment" | "active" | "expired" | "suspended";
+export type RequestStatus = "new" | "acknowledged" | "in_progress" | "completed" | "cancelled";
+export type RequestCategory = "make_up_room" | "towels" | "amenities" | "water" | "laundry" | "maintenance" | "other";
+export type StaffRole = "housekeeping" | "maintenance" | "supervisor";
 export type RoomStatus =
   | "available"
   | "occupied"
@@ -25,6 +28,8 @@ export interface Profile {
   company_name: string | null;
   timezone: string;
   role: "user" | "admin";
+  account_type: "owner" | "staff";
+  notify_service_requests: boolean;
   default_property_id: string | null;
   notify_arrivals: boolean;
   notify_departures: boolean;
@@ -65,6 +70,10 @@ export interface Room {
   out_of_service: boolean;
   housekeeping_status: HousekeepingState;
   housekeeping_updated_at: string;
+  dnd: boolean;
+  make_up_requested: boolean;
+  flags_updated_at: string | null;
+  request_token: string;
   created_at: string;
 }
 
@@ -85,6 +94,9 @@ export interface RoomOverview extends Room {
   next_expected_checkout: string | null;
   status: RoomStatus;
   is_overstay: boolean;
+  current_guest_vip: boolean;
+  next_guest_vip: boolean;
+  open_requests: number;
 }
 
 export interface Guest {
@@ -93,6 +105,7 @@ export interface Guest {
   phone: string;
   email: string | null;
   country: string | null;
+  vip: boolean;
   notes: string | null;
   created_at: string;
   updated_at: string;
@@ -122,6 +135,7 @@ export interface HousekeepingTask {
   task_type: TaskType;
   scheduled_date: string;
   assigned_to: string | null;
+  assigned_user_id: string | null;
   priority: TaskPriority;
   notes: string | null;
   status: TaskStatus;
@@ -246,3 +260,36 @@ export type ActionState = {
   redirectTo?: string;
   data?: unknown;
 };
+
+export interface TeamMember {
+  id: string;
+  owner_id: string;
+  user_id: string;
+  display_name: string;
+  role: StaffRole;
+  phone: string | null;
+  active: boolean;
+  created_at: string;
+}
+
+export interface ServiceRequest {
+  id: string;
+  property_id: string;
+  room_id: string;
+  category: RequestCategory;
+  details: string | null;
+  guest_name: string | null;
+  source: "guest" | "staff" | "owner";
+  priority: TaskPriority;
+  status: RequestStatus;
+  assigned_user_id: string | null;
+  assigned_name: string | null;
+  resolution_notes: string | null;
+  created_at: string;
+  acknowledged_at: string | null;
+  started_at: string | null;
+  completed_at: string | null;
+  cancelled_at: string | null;
+  response_seconds: number | null;
+  completion_seconds: number | null;
+}

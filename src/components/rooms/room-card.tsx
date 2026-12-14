@@ -3,6 +3,7 @@ import { ArrowRight, CalendarClock, User, Users } from "lucide-react";
 import { RoomStatusBadge } from "@/components/ui/status";
 import { ROOM_STATUS } from "@/lib/constants";
 import { toneDot } from "@/components/ui/badge";
+import { RoomFlags } from "@/components/rooms/room-flags";
 import { relativeDay } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import type { RoomOverview } from "@/lib/types";
@@ -26,7 +27,9 @@ export function RoomCard({ room, showProperty }: { room: RoomOverview; showPrope
         </div>
         <span className="flex items-center gap-1 text-xs text-navy-400"><Users className="size-3.5" />{room.capacity}</span>
       </div>
-      <div className="mt-3"><RoomStatusBadge status={room.status} /></div>
+      <div className="mt-3 flex flex-wrap items-center gap-1"><RoomStatusBadge status={room.status} /></div>
+      <RoomFlags className="mt-1.5" dnd={room.dnd} makeUp={room.make_up_requested} requests={room.open_requests}
+        vip={room.current_guest_name ? room.current_guest_vip : !!room.next_guest_name && room.next_guest_vip} />
       <div className="mt-3 min-h-[2.5rem] space-y-1 text-xs text-navy-600">
         {room.current_guest_name ? (
           <>

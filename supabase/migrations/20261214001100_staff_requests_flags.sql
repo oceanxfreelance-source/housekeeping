@@ -125,8 +125,7 @@ as $$
 declare
   v_name text;
 begin
-  if new.assigned_user_id is not null
-     and (tg_op = 'INSERT' or new.assigned_user_id is distinct from old.assigned_user_id) then
+  if new.assigned_user_id is not null then
     select display_name into v_name from public.team_members
      where owner_id = new.owner_id and user_id = new.assigned_user_id;
     if v_name is null then
@@ -394,6 +393,9 @@ begin
         else new.status::text
       end || coalesce(' by ' || new.assigned_name, ''),
       new.property_id, new.room_id, '{}'::jsonb, new.owner_id);
+    if new.category = 'make_up_room' and new.status = 'completed' then
+      update public.rooms set make_up_requested = false where id = new.room_id and make_up_requested;
+    end if;
   end if;
   return new;
 end;
@@ -882,15 +884,124 @@ grant execute on function public.staff_request_action(uuid, text, text) to authe
 grant execute on function public.staff_set_room_flag(uuid, text, boolean) to authenticated;
 grant execute on function public.staff_report_issue(uuid, text, text) to authenticated;
 
--- Staff accounts are not customers: keep them out of the admin customer list.
-create or replace function public.is_staff_account(p_user uuid)
-returns boolean
-language sql
+
+-- New sign-ups: staff accounts get a profile only (no trial subscription).
+create or replace function public.handle_new_user()
+returns trigger
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare
+  v_trial smallint;
+  v_tz text;
+begin
+  v_tz := coalesce(new.raw_user_meta_data ->> 'timezone', 'Indian/Maldives');
+  if not public.is_valid_timezone(v_tz) then
+    v_tz := 'Indian/Maldives';
+  end if;
+
+  -- Staff accounts are created by the server (service role) with app_metadata,
+  -- which users cannot set themselves. They get no subscription of their own.
+  if coalesce(new.raw_app_meta_data ->> 'account_type', '') = 'staff' then
+    insert into public.profiles (id, email, full_name, timezone, account_type)
+    values (new.id, coalesce(new.email, ''), left(coalesce(new.raw_user_meta_data ->> 'full_name', ''), 120), v_tz, 'staff')
+    on conflict (id) do nothing;
+    return new;
+  end if;
+
+  insert into public.profiles (id, email, full_name, company_name, timezone)
+  values (
+    new.id,
+    coalesce(new.email, ''),
+    left(coalesce(new.raw_user_meta_data ->> 'full_name', ''), 120),
+    nullif(left(coalesce(new.raw_user_meta_data ->> 'company_name', ''), 120), ''),
+    v_tz
+  )
+  on conflict (id) do nothing;
+
+  select trial_days into v_trial from public.app_settings where id;
+  v_trial := coalesce(v_trial, 0);
+
+  if v_trial > 0 then
+    insert into public.subscriptions (user_id, status, trial_ends_at)
+    values (new.id, 'trialing', now() + make_interval(days => v_trial))
+    on conflict (user_id) do nothing;
+    insert into public.subscription_records (user_id, action, period_start, period_end, notes)
+    values (new.id, 'trial_started', now(), now() + make_interval(days => v_trial), v_trial || '-day free trial');
+  else
+    insert into public.subscriptions (user_id, status) values (new.id, 'pending_payment')
+    on conflict (user_id) do nothing;
+  end if;
+  return new;
+end;
+$$;
+
+-- Staff accounts are not customers: keep them out of admin counts and lists.
+create or replace function public.admin_overview()
+returns jsonb
+language plpgsql
 stable
 security definer
 set search_path = ''
 as $$
-  select exists (select 1 from public.profiles where id = p_user and account_type = 'staff');
+begin
+  perform public.assert_admin();
+  return jsonb_build_object(
+    'total_users', (select count(*) from public.profiles where account_type = 'owner'),
+    'new_users_30d', (select count(*) from public.profiles where account_type = 'owner' and created_at > now() - interval '30 days'),
+    'total_properties', (select count(*) from public.properties),
+    'total_rooms', (select count(*) from public.rooms),
+    'active_subscriptions', (select count(*) from public.subscriptions s where public.subscription_effective_status(s) = 'active'),
+    'trialing', (select count(*) from public.subscriptions s where public.subscription_effective_status(s) = 'trialing'),
+    'expired', (select count(*) from public.subscriptions s where public.subscription_effective_status(s) = 'expired'),
+    'suspended', (select count(*) from public.subscriptions s where s.status = 'suspended'),
+    'pending_payments', (select count(*) from public.payment_submissions where status = 'submitted'),
+    'verified_revenue', (select coalesce(sum(amount), 0) from public.payment_submissions where status = 'verified'),
+    'revenue_30d', (select coalesce(sum(amount), 0) from public.payment_submissions
+                     where status = 'verified' and reviewed_at > now() - interval '30 days')
+  );
+end;
 $$;
-revoke all on function public.is_staff_account(uuid) from public, anon;
-grant execute on function public.is_staff_account(uuid) to authenticated;
+
+create or replace function public.admin_list_users(p_search text default null)
+returns table (
+  id uuid,
+  email text,
+  full_name text,
+  company_name text,
+  phone text,
+  role public.user_role,
+  created_at timestamptz,
+  property_count bigint,
+  room_count bigint,
+  subscription_status public.subscription_status,
+  effective_status text,
+  billing_cycle public.billing_cycle,
+  trial_ends_at timestamptz,
+  current_period_end timestamptz,
+  pending_payments bigint
+)
+language plpgsql
+stable
+security definer
+set search_path = ''
+as $$
+begin
+  perform public.assert_admin();
+  return query
+  select p.id, p.email, p.full_name, p.company_name, p.phone, p.role, p.created_at,
+         (select count(*) from public.properties pr where pr.owner_id = p.id),
+         (select count(*) from public.rooms r where r.owner_id = p.id),
+         s.status, public.subscription_effective_status(s), s.billing_cycle, s.trial_ends_at, s.current_period_end,
+         (select count(*) from public.payment_submissions ps where ps.user_id = p.id and ps.status = 'submitted')
+    from public.profiles p
+    left join public.subscriptions s on s.user_id = p.id
+   where p.account_type = 'owner'
+     and (p_search is null or p_search = ''
+      or p.email ilike '%' || p_search || '%'
+      or p.full_name ilike '%' || p_search || '%'
+      or coalesce(p.company_name, '') ilike '%' || p_search || '%')
+   order by p.created_at desc;
+end;
+$$;

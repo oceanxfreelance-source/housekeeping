@@ -58,6 +58,7 @@ export const guestSchema = z.object({
     .transform((v) => (v ? v : null))
     .pipe(z.email("Enter a valid email").nullable()),
   country: optionalText(80),
+  vip: checkbox,
   notes: optionalText(2000),
 });
 
@@ -81,6 +82,7 @@ export const taskSchema = z.object({
   task_type: z.enum(["checkout", "stayover", "pre_arrival", "deep_clean", "other"]),
   scheduled_date: date("Cleaning date"),
   assigned_to: optionalText(120),
+  assigned_user_id: z.string().optional().transform((v) => (v ? v : null)).pipe(z.uuid().nullable()),
   priority: z.enum(["low", "normal", "high", "urgent"]),
   notes: optionalText(2000),
 });

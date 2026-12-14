@@ -1,4 +1,4 @@
-import type { RoomStatus, StayStatus, TaskPriority, TaskStatus, TaskType, MaintenanceStatus, SubscriptionStatus, PaymentStatus } from "./types";
+import type { RoomStatus, StayStatus, TaskPriority, TaskStatus, TaskType, MaintenanceStatus, SubscriptionStatus, PaymentStatus, RequestStatus, RequestCategory, StaffRole } from "./types";
 
 export type Tone = "green" | "blue" | "violet" | "amber" | "rose" | "sky" | "teal" | "slate" | "navy" | "orange";
 
@@ -84,3 +84,29 @@ export const PLAN_FEATURES = [
   "Reports with PDF and CSV export",
   "In-app notifications and reminders",
 ];
+
+export const REQUEST_STATUS: Record<RequestStatus, { label: string; tone: Tone }> = {
+  new: { label: "New", tone: "rose" },
+  acknowledged: { label: "Accepted", tone: "violet" },
+  in_progress: { label: "In progress", tone: "sky" },
+  completed: { label: "Completed", tone: "green" },
+  cancelled: { label: "Cancelled", tone: "slate" },
+};
+
+export const REQUEST_CATEGORY: Record<RequestCategory, { label: string; guestLabel: string }> = {
+  make_up_room: { label: "Make up room", guestLabel: "Clean my room" },
+  towels: { label: "Fresh towels", guestLabel: "Fresh towels" },
+  amenities: { label: "Toiletries & amenities", guestLabel: "Toiletries" },
+  water: { label: "Drinking water", guestLabel: "Drinking water" },
+  laundry: { label: "Laundry pickup", guestLabel: "Laundry pickup" },
+  maintenance: { label: "Maintenance", guestLabel: "Something's broken" },
+  other: { label: "Other", guestLabel: "Something else" },
+};
+
+export const REQUEST_CATEGORIES = Object.keys(REQUEST_CATEGORY) as RequestCategory[];
+
+export const STAFF_ROLE: Record<StaffRole, { label: string; description: string }> = {
+  housekeeping: { label: "Housekeeping", description: "Cleans rooms and handles guest requests" },
+  maintenance: { label: "Maintenance", description: "Fixes issues and handles maintenance requests" },
+  supervisor: { label: "Supervisor", description: "Oversees the team; can handle any task or request" },
+};

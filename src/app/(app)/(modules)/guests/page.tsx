@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { VipChip } from "@/components/rooms/room-flags";
 import Link from "next/link";
 import { Plus, Users } from "lucide-react";
 import { createClient } from "@/lib/supabase/server";
@@ -53,7 +54,7 @@ export default async function GuestsPage({ searchParams }: { searchParams: Promi
                 const latest = [...g.stays].sort((a, b) => b.arrival_date.localeCompare(a.arrival_date))[0];
                 return (
                   <tr key={g.id} className="hover:bg-navy-50/40">
-                    <Td><Link href={`/guests/${g.id}`} className="font-medium text-navy-950 hover:text-ocean-700">{g.full_name}</Link></Td>
+                    <Td><Link href={`/guests/${g.id}`} className="font-medium text-navy-950 hover:text-ocean-700">{g.full_name}</Link>{g.vip && <VipChip className="ml-1.5" />}</Td>
                     <Td><a href={`tel:${g.phone}`} className="hover:text-ocean-700">{g.phone}</a></Td>
                     <Td className="max-w-48 truncate">{g.email ?? "—"}</Td>
                     <Td>{g.country ?? "—"}</Td>

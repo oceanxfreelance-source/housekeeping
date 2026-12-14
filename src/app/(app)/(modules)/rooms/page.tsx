@@ -5,6 +5,8 @@ import { createClient } from "@/lib/supabase/server";
 import { getProperties } from "@/lib/auth";
 import { PageHeader, EmptyState, Table, Th, Td } from "@/components/ui/misc";
 import { ButtonLink } from "@/components/ui/button";
+import { RoomFlags } from "@/components/rooms/room-flags";
+import { QrCode } from "lucide-react";
 import { Card } from "@/components/ui/card";
 import { DialogButton } from "@/components/ui/dialog-button";
 import { FilterBar, SearchFilter, SelectFilter } from "@/components/ui/filters";
@@ -53,6 +55,7 @@ export default async function RoomsPage({ searchParams }: { searchParams: Promis
         description={`${all.length} room${all.length === 1 ? "" : "s"}${props.length > 1 ? ` across ${props.length} properties` : ""}`}
         actions={
           <>
+            <ButtonLink href="/rooms/qr" variant="secondary"><QrCode /> QR codes</ButtonLink>
             <DialogButton variant="secondary" title="Add a range of rooms" description="Quickly create numbered rooms, e.g. 101 to 110." label={<><Rows3 /> Bulk add</>}>
               <BulkRoomsForm properties={props} defaultPropertyId={isUuid(sp.property) ? sp.property : undefined} />
             </DialogButton>
@@ -94,7 +97,7 @@ export default async function RoomsPage({ searchParams }: { searchParams: Promis
                   <Td><Link href={`/rooms/${r.id}`} className="font-semibold text-navy-950 hover:text-ocean-700">{r.room_number}</Link>{r.name && <span className="ml-1.5 text-navy-500">{r.name}</span>}</Td>
                   <Td>{r.property_name}</Td>
                   <Td>{r.room_type} · {r.capacity}</Td>
-                  <Td><RoomStatusBadge status={r.status} /></Td>
+                  <Td><span className="flex flex-wrap items-center gap-1"><RoomStatusBadge status={r.status} /><RoomFlags dnd={r.dnd} makeUp={r.make_up_requested} vip={r.current_guest_name ? r.current_guest_vip : r.next_guest_vip} requests={r.open_requests} /></span></Td>
                   <Td>{r.current_guest_name ?? (r.next_guest_name ? <span className="text-navy-500">Next: {r.next_guest_name}</span> : "—")}</Td>
                   <Td>{formatDate(r.current_expected_checkout)}</Td>
                 </tr>

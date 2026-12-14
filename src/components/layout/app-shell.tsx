@@ -14,7 +14,7 @@ import type { Notification } from "@/lib/types";
 
 type ShellProps = {
   children: React.ReactNode;
-  user: { name: string; email: string; isAdmin: boolean; company: string | null };
+  user: { name: string; email: string; isAdmin: boolean; company: string | null; openRequests?: number };
   unread: number;
   recent: Notification[];
   banner?: React.ReactNode;
@@ -24,7 +24,7 @@ function isActive(pathname: string, href: string) {
   return pathname === href || pathname.startsWith(`${href}/`);
 }
 
-function NavLink({ href, label, icon: Icon, onNavigate }: { href: string; label: string; icon: React.ElementType; onNavigate?: () => void }) {
+function NavLink({ href, label, icon: Icon, onNavigate, count }: { href: string; label: string; icon: React.ElementType; onNavigate?: () => void; count?: number }) {
   const pathname = usePathname();
   const active = isActive(pathname, href);
   return (
@@ -39,6 +39,7 @@ function NavLink({ href, label, icon: Icon, onNavigate }: { href: string; label:
     >
       <Icon className={cn("size-[18px] transition", active ? "text-ocean-300" : "text-navy-400 group-hover:text-navy-200")} />
       {label}
+      {!!count && <span className="ml-auto rounded-full bg-rose-500 px-1.5 py-px text-[11px] font-semibold text-white tabular-nums">{count}</span>}
     </Link>
   );
 }
@@ -53,7 +54,7 @@ function SidebarContent({ user, onNavigate }: { user: ShellProps["user"]; onNavi
       </div>
       <nav className="flex-1 space-y-0.5 overflow-y-auto px-3 py-3 scrollbar-thin" aria-label="Main">
         {NAV_MAIN.map((i) => (
-          <NavLink key={i.href} {...i} onNavigate={onNavigate} />
+          <NavLink key={i.href} {...i} onNavigate={onNavigate} count={i.href === "/requests" ? user.openRequests : undefined} />
         ))}
         <div className="my-3 border-t border-white/10" />
         {NAV_SECONDARY.map((i) => (
@@ -89,7 +90,7 @@ export function AppShell({ children, user, unread, recent, banner }: ShellProps)
   return (
     <div className="min-h-dvh">
       {/* Desktop sidebar */}
-      <aside className="fixed inset-y-0 left-0 z-30 hidden w-64 bg-navy-950 lg:block">
+      <aside className="fixed inset-y-0 left-0 z-30 hidden w-64 bg-navy-950 lg:block print:hidden">
         <SidebarContent user={user} />
       </aside>
 
@@ -106,8 +107,8 @@ export function AppShell({ children, user, unread, recent, banner }: ShellProps)
         </div>
       )}
 
-      <div className="lg:pl-64">
-        <header className="sticky top-0 z-20 border-b border-navy-100 bg-white/85 backdrop-blur-md">
+      <div className="lg:pl-64 print:pl-0">
+        <header className="sticky top-0 z-20 print:hidden border-b border-navy-100 bg-white/85 backdrop-blur-md">
           <div className="flex h-16 items-center gap-3 px-4 sm:px-6 lg:px-8">
             <button className="-ml-1 rounded-lg p-2 text-navy-600 hover:bg-navy-50 lg:hidden" onClick={() => setOpen(true)} aria-label="Open menu">
               <Menu className="size-5" />
@@ -121,12 +122,12 @@ export function AppShell({ children, user, unread, recent, banner }: ShellProps)
             </div>
           </div>
         </header>
-        {banner}
-        <main className="mx-auto w-full max-w-[1400px] px-4 pt-6 pb-28 sm:px-6 lg:px-8 lg:pb-12">{children}</main>
+        <div className="print:hidden">{banner}</div>
+        <main className="mx-auto w-full max-w-[1400px] px-4 pt-6 pb-28 sm:px-6 lg:px-8 lg:pb-12 print:max-w-none print:p-0">{children}</main>
       </div>
 
       {/* Mobile bottom navigation */}
-      <nav className="fixed inset-x-0 bottom-0 z-30 border-t border-navy-100 bg-white/95 pb-[env(safe-area-inset-bottom)] backdrop-blur lg:hidden" aria-label="Quick">
+      <nav className="fixed inset-x-0 bottom-0 z-30 print:hidden border-t border-navy-100 bg-white/95 pb-[env(safe-area-inset-bottom)] backdrop-blur lg:hidden" aria-label="Quick">
         <div className="grid grid-cols-5">
           {NAV_MOBILE_TABS.map(({ href, label, icon: Icon }) => {
             const active = isActive(pathname, href);

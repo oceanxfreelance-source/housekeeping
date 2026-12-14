@@ -68,6 +68,7 @@ export function NotificationPrefsForm({ profile }: { profile: Profile }) {
     { name: "notify_pending_tasks", label: "Pending cleaning tasks", description: "One daily summary per property" },
     { name: "notify_overdue_tasks", label: "Overdue cleaning", description: "Tasks not started on their date, or running over 4 hours" },
     { name: "notify_cleaning_completed", label: "Cleaning completed", description: "When a room has been cleaned" },
+    { name: "notify_service_requests", label: "Guest & staff requests", description: "When a guest scans a room QR code, or staff report an issue" },
   ] as const;
   return (
     <ActionForm action={updateNotificationPrefs}>

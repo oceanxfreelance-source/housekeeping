@@ -17,6 +17,9 @@ import { OverrideForm } from "@/components/rooms/override-form";
 import { MaintenanceForm } from "@/components/rooms/maintenance-form";
 import { ActivityList } from "@/components/rooms/activity-list";
 import { deleteRoom, setOutOfService } from "@/lib/actions/rooms";
+import { regenerateRoomQr, setRoomFlag } from "@/lib/actions/requests";
+import { RoomFlags } from "@/components/rooms/room-flags";
+import { BellRing, MoonStar, QrCode, RefreshCw } from "lucide-react";
 import { resolveMaintenance } from "@/lib/actions/maintenance";
 import { ROOM_STATUS, TASK_TYPE } from "@/lib/constants";
 import { STAY_SELECT, TASK_SELECT, type StayRow, type TaskRow } from "@/lib/queries";
@@ -62,7 +65,7 @@ export default async function RoomPage({ params, searchParams }: { params: Promi
     <>
       <PageHeader
         back={<BackLink href="/rooms">Rooms</BackLink>}
-        title={<span className="flex flex-wrap items-center gap-3">Room {room.room_number}<RoomStatusBadge status={room.status} /></span>}
+        title={<span className="flex flex-wrap items-center gap-3">Room {room.room_number}<RoomStatusBadge status={room.status} /><RoomFlags dnd={room.dnd} makeUp={room.make_up_requested} vip={room.current_guest_vip} /></span>}
         description={<><Link href={`/properties/${room.property_id}`} className="hover:text-navy-800">{room.property_name}</Link>{room.name ? ` · ${room.name}` : ""} · {room.room_type} · sleeps {room.capacity}</>}
         actions={
           <>
@@ -86,6 +89,12 @@ export default async function RoomPage({ params, searchParams }: { params: Promi
           <DialogButton variant="secondary" title={`Override status of room ${room.room_number}`} label={<><ShieldAlert /> Override status</>}>
             <OverrideForm roomId={id} current={room.housekeeping_status} />
           </DialogButton>
+          <ActionButton variant={room.dnd ? "primary" : "secondary"} action={setRoomFlag.bind(null, id, "dnd", !room.dnd)}>
+            <MoonStar /> {room.dnd ? "Turn off Do Not Disturb" : "Do Not Disturb"}
+          </ActionButton>
+          <ActionButton variant={room.make_up_requested ? "primary" : "secondary"} action={setRoomFlag.bind(null, id, "make_up_requested", !room.make_up_requested)}>
+            <SprayCan /> {room.make_up_requested ? "Clear Make Up Room" : "Make Up Room"}
+          </ActionButton>
           <ActionButton variant="secondary" action={setOutOfService.bind(null, id, !room.out_of_service)}
             confirm={room.out_of_service ? undefined : { title: "Take room out of service?", description: "The room is shown as Maintenance and cannot be checked in or cleaned until returned to service." }}>
             <Wrench /> {room.out_of_service ? "Return to service" : "Mark maintenance"}
@@ -159,6 +168,24 @@ export default async function RoomPage({ params, searchParams }: { params: Promi
                   { label: "Special notes", value: room.notes && <span className="whitespace-pre-line">{room.notes}</span> },
                   { label: "Maintenance notes", value: room.maintenance_notes && <span className="whitespace-pre-line">{room.maintenance_notes}</span> },
                 ]} />
+              </CardBody>
+            </Card>
+            <Card>
+              <CardHeader title="Guest service" icon={<BellRing />} />
+              <CardBody className="space-y-3 text-sm">
+                <p className="text-navy-600">
+                  {room.open_requests > 0
+                    ? <Link href="/requests" className="font-medium text-rose-700 hover:underline">{room.open_requests} open request{room.open_requests === 1 ? "" : "s"} →</Link>
+                    : "No open guest requests."}
+                </p>
+                <p className="text-xs text-navy-500">Guests scan this room&apos;s QR code to ask for towels, cleaning or repairs, and to switch on Do Not Disturb.</p>
+                <div className="flex flex-wrap gap-2">
+                  <ButtonLink size="sm" variant="secondary" href={`/rooms/qr?room=${id}`}><QrCode />Print QR code</ButtonLink>
+                  <ActionButton size="sm" variant="ghost" action={regenerateRoomQr.bind(null, id)}
+                    confirm={{ title: "Create a new QR code?", description: "The current printed code for this room stops working immediately. Use this if the code was shared outside the room.", confirmLabel: "Create new code" }}>
+                    <RefreshCw />New code
+                  </ActionButton>
+                </div>
               </CardBody>
             </Card>
             {openMaint.length > 0 && (

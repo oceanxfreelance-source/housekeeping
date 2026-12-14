@@ -1,5 +1,5 @@
 import {
-  BarChart3, BedDouble, Bell, Building2, CalendarDays, ClipboardList, LayoutDashboard, Settings,
+  BarChart3, BedDouble, Bell, BellRing, Building2, CalendarDays, ClipboardList, LayoutDashboard, Settings,
   Shield, SprayCan, Users, Wrench,
 } from "lucide-react";
 
@@ -11,6 +11,7 @@ export const NAV_MAIN = [
   { href: "/stays", label: "Stays", icon: ClipboardList },
   { href: "/guests", label: "Guests", icon: Users },
   { href: "/housekeeping", label: "Housekeeping", icon: SprayCan },
+  { href: "/requests", label: "Requests", icon: BellRing },
   { href: "/maintenance", label: "Maintenance", icon: Wrench },
   { href: "/reports", label: "Reports", icon: BarChart3 },
 ];

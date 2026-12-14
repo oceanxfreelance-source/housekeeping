@@ -56,7 +56,7 @@ export async function updateNotificationPrefs(_: ActionState, fd: FormData): Pro
   const raw = formObject(fd);
   const lead = z.coerce.number().int().min(0).max(7).safeParse(raw.notification_lead_days);
   if (!lead.success) return { error: "Choose how many days ahead", fieldErrors: { notification_lead_days: ["Choose 0–7 days"] } };
-  const keys = ["notify_arrivals", "notify_departures", "notify_cleaning_required", "notify_pending_tasks", "notify_overdue_tasks", "notify_cleaning_completed"] as const;
+  const keys = ["notify_arrivals", "notify_departures", "notify_cleaning_required", "notify_pending_tasks", "notify_overdue_tasks", "notify_cleaning_completed", "notify_service_requests"] as const;
   const update = Object.fromEntries(keys.map((k) => [k, raw[k] === "on"]));
   return withUser(async ({ supabase, userId }) => {
     const { error } = await supabase.from("profiles").update({ ...update, notification_lead_days: lead.data }).eq("id", userId);

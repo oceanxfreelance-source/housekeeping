@@ -1,4 +1,4 @@
-import { BadgeCheck, CalendarClock, CreditCard, LogIn, LogOut, SprayCan, TimerOff, ClipboardList } from "lucide-react";
+import { BadgeCheck, BellRing, CalendarClock, CreditCard, LogIn, LogOut, SprayCan, TimerOff, ClipboardList } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 const MAP: Record<string, { icon: React.ElementType; cls: string }> = {
@@ -9,6 +9,7 @@ const MAP: Record<string, { icon: React.ElementType; cls: string }> = {
   task_overdue: { icon: TimerOff, cls: "bg-orange-50 text-orange-600" },
   cleaning_completed: { icon: BadgeCheck, cls: "bg-emerald-50 text-emerald-600" },
   subscription: { icon: CreditCard, cls: "bg-ocean-50 text-ocean-600" },
+  service_request: { icon: BellRing, cls: "bg-fuchsia-50 text-fuchsia-600" },
 };
 
 export function NotificationIcon({ type }: { type: string }) {

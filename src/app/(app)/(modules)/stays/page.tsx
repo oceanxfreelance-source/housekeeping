@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { VipChip } from "@/components/rooms/room-flags";
 import Link from "next/link";
 import { ClipboardList, Plus } from "lucide-react";
 import { createClient } from "@/lib/supabase/server";
@@ -80,7 +81,7 @@ export default async function StaysPage({ searchParams }: { searchParams: Promis
                 const overdue = s.status === "checked_in" && s.expected_checkout_date < t(s);
                 return (
                   <tr key={s.id} className="hover:bg-navy-50/40">
-                    <Td><Link href={`/stays/${s.id}`} className="font-medium text-navy-950 hover:text-ocean-700">{s.guest.full_name}</Link><span className="block text-xs text-navy-500">{s.number_of_guests} guest(s) · {nights(s.arrival_date, s.expected_checkout_date)} night(s)</span></Td>
+                    <Td><Link href={`/stays/${s.id}`} className="font-medium text-navy-950 hover:text-ocean-700">{s.guest.full_name}</Link>{s.guest.vip && <VipChip className="ml-1.5" />}<span className="block text-xs text-navy-500">{s.number_of_guests} guest(s) · {nights(s.arrival_date, s.expected_checkout_date)} night(s)</span></Td>
                     <Td><Link href={`/rooms/${s.room.id}`} className="hover:text-ocean-700">{s.room.room_number}</Link>{props.length > 1 && <span className="block text-xs text-navy-500">{s.property.name}</span>}</Td>
                     <Td><StayStatusBadge status={s.status} /></Td>
                     <Td>{formatDate(s.arrival_date)}</Td>

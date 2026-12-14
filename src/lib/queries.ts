@@ -1,25 +1,26 @@
 import "server-only";
+import { cache } from "react";
 import { createClient } from "@/lib/supabase/server";
 import { getProperties } from "@/lib/auth";
 import { addDays, dateIn, todayIn } from "@/lib/format";
-import type { HousekeepingTask, Property, Stay } from "@/lib/types";
+import type { HousekeepingTask, Property, Stay, TeamMember } from "@/lib/types";
 
 export const STAY_SELECT =
-  "*, guest:guests!stays_guest_id_owner_id_fkey(id,full_name,phone,email,country), room:rooms!stays_room_id_owner_id_fkey(id,room_number,name,room_type,capacity), property:properties!stays_property_id_owner_id_fkey(id,name,timezone)";
+  "*, guest:guests!stays_guest_id_owner_id_fkey(id,full_name,phone,email,country,vip), room:rooms!stays_room_id_owner_id_fkey(id,room_number,name,room_type,capacity), property:properties!stays_property_id_owner_id_fkey(id,name,timezone)";
 
 export const TASK_SELECT =
-  "*, room:rooms!housekeeping_tasks_room_id_owner_id_fkey(id,room_number,name), property:properties!housekeeping_tasks_property_id_owner_id_fkey(id,name,timezone), stay:stays!housekeeping_tasks_stay_id_owner_id_fkey(id,guest:guests!stays_guest_id_owner_id_fkey(id,full_name))";
+  "*, room:rooms!housekeeping_tasks_room_id_owner_id_fkey(id,room_number,name,dnd,make_up_requested), property:properties!housekeeping_tasks_property_id_owner_id_fkey(id,name,timezone), stay:stays!housekeeping_tasks_stay_id_owner_id_fkey(id,guest:guests!stays_guest_id_owner_id_fkey(id,full_name,vip))";
 
 export type StayRow = Stay & {
-  guest: { id: string; full_name: string; phone: string; email: string | null; country: string | null };
+  guest: { id: string; full_name: string; phone: string; email: string | null; country: string | null; vip?: boolean };
   room: { id: string; room_number: string; name: string | null; room_type: string; capacity: number };
   property: { id: string; name: string; timezone: string };
 };
 
 export type TaskRow = HousekeepingTask & {
-  room: { id: string; room_number: string; name: string | null };
+  room: { id: string; room_number: string; name: string | null; dnd?: boolean; make_up_requested?: boolean };
   property: { id: string; name: string; timezone: string };
-  stay: { id: string; guest: { id: string; full_name: string } | null } | null;
+  stay: { id: string; guest: { id: string; full_name: string; vip?: boolean } | null } | null;
 };
 
 /** Today's operational picture, evaluated per property timezone. */
@@ -88,3 +89,10 @@ export async function getFormOptions() {
       .map((s) => ({ id: s.id, room_id: s.room_id, label: `${s.guest.full_name} · ${s.arrival_date} → ${s.expected_checkout_date} (${s.status.replace("_", " ")})` })),
   };
 }
+
+/** The signed-in owner's team (RLS limits this to their own staff). */
+export const getTeam = cache(async (): Promise<TeamMember[]> => {
+  const supabase = await createClient();
+  const { data } = await supabase.from("team_members").select("*").order("active", { ascending: false }).order("display_name");
+  return (data as TeamMember[]) ?? [];
+});

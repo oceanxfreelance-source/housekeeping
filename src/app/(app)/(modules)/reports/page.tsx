@@ -6,7 +6,8 @@ import { LinkTabs } from "@/components/ui/tabs";
 import { DateFilter, FilterBar, SelectFilter } from "@/components/ui/filters";
 import { ReportView, type ReportSpec } from "@/components/reports/report-view";
 import { STAY_SELECT, TASK_SELECT, type StayRow, type TaskRow } from "@/lib/queries";
-import { STAY_STATUS, TASK_TYPE } from "@/lib/constants";
+import { REQUEST_CATEGORY, STAY_STATUS, TASK_TYPE } from "@/lib/constants";
+import type { ServiceRequest } from "@/lib/types";
 import { addDays, dateIn, formatDate, formatDateTime, formatDuration, nights, todayIn } from "@/lib/format";
 import { isUuid } from "@/lib/utils";
 
@@ -19,6 +20,8 @@ const REPORTS = [
   { key: "cleaning", label: "Cleaning" },
   { key: "durations", label: "Cleaning duration" },
   { key: "room", label: "Room cleaning history" },
+  { key: "requests", label: "Guest requests" },
+  { key: "staff", label: "Staff performance" },
 ];
 
 const C = { ocean: "#0b9fcc", navy: "#1b2848", violet: "#8b5cf6", amber: "#f59e0b", green: "#10b981", slate: "#94a3b8" };
@@ -122,6 +125,87 @@ export default async function ReportsPage({ searchParams }: { searchParams: Prom
         expected: formatDate(s.expected_checkout_date), actual: formatDateTime(s.actual_checkout_at, s.property.timezone), status: STAY_STATUS[s.status].label,
       })),
     };
+  } else if (report === "requests" || report === "staff") {
+    // Service analytics: requests created in the period (by local date of creation) and work done by staff.
+    const fromTs = `${addDays(from, -1)}T00:00:00Z`, toTs = `${addDays(to, 1)}T23:59:59Z`;
+    let rq = supabase.from("service_requests")
+      .select("*, room:rooms!service_requests_room_id_owner_id_fkey(room_number), property:properties!service_requests_property_id_owner_id_fkey(name,timezone)")
+      .gte("created_at", fromTs).lte("created_at", toTs).order("created_at");
+    if (propertyId) rq = rq.eq("property_id", propertyId);
+    if (roomId) rq = rq.eq("room_id", roomId);
+    const { data: reqData } = await rq;
+    type ReqRow = ServiceRequest & { room: { room_number: string }; property: { name: string; timezone: string } };
+    const reqs = ((reqData as ReqRow[]) ?? []).filter((r) => { const d = dateIn(r.created_at, r.property.timezone); return d >= from && d <= to; });
+    const resp = reqs.map((r) => r.response_seconds).filter((x): x is number => x != null);
+    const comp = reqs.map((r) => r.completion_seconds).filter((x): x is number => x != null);
+
+    if (report === "requests") {
+      const cats = new Map<string, { n: number; done: number; resp: number[]; comp: number[] }>();
+      for (const r of reqs) {
+        const x = cats.get(r.category) ?? { n: 0, done: 0, resp: [], comp: [] };
+        x.n++; if (r.status === "completed") x.done++;
+        if (r.response_seconds != null) x.resp.push(r.response_seconds);
+        if (r.completion_seconds != null) x.comp.push(r.completion_seconds);
+        cats.set(r.category, x);
+      }
+      const byDay = new Map<string, { guest: number; other: number }>();
+      for (const r of reqs) {
+        const d = dateIn(r.created_at, r.property.timezone); const k = grouping === "month" ? month(d) : d;
+        const x = byDay.get(k) ?? { guest: 0, other: 0 }; if (r.source === "guest") x.guest++; else x.other++; byDay.set(k, x);
+      }
+      const view = sp.by === "list" ? "list" : "category";
+      spec = {
+        title: "Guest request report", subtitle: "Requests from room QR codes, staff and reception — response is time to acceptance, completion is time to done", filename: `${base}-${view}`, meta,
+        summary: [
+          { label: "Requests", value: String(reqs.length) },
+          { label: "From guests (QR)", value: String(reqs.filter((r) => r.source === "guest").length) },
+          { label: "Avg response", value: formatDuration(resp.length ? avg(resp) : null) },
+          { label: "Avg completion", value: formatDuration(comp.length ? avg(comp) : null) },
+        ],
+        chart: { type: "bar", stacked: true, data: [...byDay].sort(([a], [b]) => a.localeCompare(b)).map(([k, x]) => ({ label: grouping === "month" ? monthLabel(k) : short(k), guest: x.guest, other: x.other })), xKey: "label",
+          series: [{ key: "guest", label: "Guest QR", color: C.violet }, { key: "other", label: "Staff & reception", color: C.ocean }] },
+        ...(view === "list"
+          ? {
+              columns: [{ key: "time", label: "Requested" }, { key: "room", label: "Room" }, { key: "type", label: "Request" }, { key: "source", label: "From" }, { key: "status", label: "Status" }, { key: "by", label: "Handled by" }, { key: "resp", label: "Response", align: "right" as const }, { key: "comp", label: "Completion", align: "right" as const }],
+              rows: reqs.map((r) => ({ time: formatDateTime(r.created_at, r.property.timezone), room: r.room.room_number, type: REQUEST_CATEGORY[r.category].label, source: r.source === "guest" ? "Guest QR" : r.source === "staff" ? "Staff" : "Reception", status: r.status.replace("_", " "), by: r.assigned_name ?? "—", resp: formatDuration(r.response_seconds), comp: formatDuration(r.completion_seconds) })),
+            }
+          : {
+              columns: [{ key: "type", label: "Request type" }, { key: "n", label: "Requests", align: "right" as const }, { key: "done", label: "Completed", align: "right" as const }, { key: "resp", label: "Avg response", align: "right" as const }, { key: "comp", label: "Avg completion", align: "right" as const }],
+              rows: [...cats].sort((a, b) => b[1].n - a[1].n).map(([k, x]) => ({ type: REQUEST_CATEGORY[k as ServiceRequest["category"]].label, n: x.n, done: x.done, resp: formatDuration(x.resp.length ? avg(x.resp) : null), comp: formatDuration(x.comp.length ? avg(x.comp) : null) })),
+            }),
+      };
+    } else {
+      let tq = supabase.from("housekeeping_tasks").select("assigned_to,assigned_user_id,duration_seconds,completed_at,property:properties!housekeeping_tasks_property_id_owner_id_fkey(timezone)")
+        .eq("status", "completed").gte("completed_at", fromTs).lte("completed_at", toTs);
+      if (propertyId) tq = tq.eq("property_id", propertyId);
+      if (roomId) tq = tq.eq("room_id", roomId);
+      const { data: tData } = await tq;
+      const cleans = ((tData as unknown as { assigned_to: string | null; duration_seconds: number | null; completed_at: string; property: { timezone: string } }[]) ?? [])
+        .filter((t) => { const d = dateIn(t.completed_at, t.property.timezone); return d >= from && d <= to; });
+      const people = new Map<string, { cleans: number[]; reqs: number; resp: number[]; comp: number[] }>();
+      const get = (k: string) => { const x = people.get(k) ?? { cleans: [], reqs: 0, resp: [], comp: [] }; people.set(k, x); return x; };
+      for (const t of cleans) get(t.assigned_to ?? "Unassigned").cleans.push(t.duration_seconds ?? 0);
+      for (const r of reqs) {
+        if (r.status !== "completed") continue;
+        const x = get(r.assigned_name ?? "Unassigned"); x.reqs++;
+        if (r.response_seconds != null) x.resp.push(r.response_seconds);
+        if (r.completion_seconds != null) x.comp.push(r.completion_seconds);
+      }
+      const rowsP = [...people].map(([k, x]) => ({ k, ...x })).sort((a, b) => b.cleans.length + b.reqs - (a.cleans.length + a.reqs));
+      spec = {
+        title: "Staff performance report", subtitle: "Rooms cleaned and guest requests completed per team member", filename: base, meta,
+        summary: [
+          { label: "Rooms cleaned", value: String(cleans.length) },
+          { label: "Requests completed", value: String(reqs.filter((r) => r.status === "completed").length) },
+          { label: "Avg cleaning time", value: formatDuration(cleans.length ? avg(cleans.map((t) => t.duration_seconds ?? 0)) : null) },
+          { label: "Avg request completion", value: formatDuration(comp.length ? avg(comp) : null) },
+        ],
+        chart: { type: "bar", data: rowsP.slice(0, 20).map((p) => ({ label: p.k, cleans: p.cleans.length, requests: p.reqs })), xKey: "label",
+          series: [{ key: "cleans", label: "Rooms cleaned", color: C.green }, { key: "requests", label: "Requests done", color: C.violet }] },
+        columns: [{ key: "person", label: "Team member" }, { key: "cleans", label: "Rooms cleaned", align: "right" }, { key: "avgClean", label: "Avg clean", align: "right" }, { key: "reqs", label: "Requests done", align: "right" }, { key: "resp", label: "Avg response", align: "right" }, { key: "comp", label: "Avg completion", align: "right" }],
+        rows: rowsP.map((p) => ({ person: p.k, cleans: p.cleans.length, avgClean: formatDuration(p.cleans.length ? avg(p.cleans) : null), reqs: p.reqs, resp: formatDuration(p.resp.length ? avg(p.resp) : null), comp: formatDuration(p.comp.length ? avg(p.comp) : null) })),
+      };
+    }
   } else {
     // Cleaning based reports
     let q = supabase.from("housekeeping_tasks").select(TASK_SELECT).gte("scheduled_date", report === "room" ? "1900-01-01" : from).lte("scheduled_date", to).order("scheduled_date");
@@ -202,7 +286,8 @@ export default async function ReportsPage({ searchParams }: { searchParams: Prom
         <DateFilter name="to" label={report === "room" ? "Up to" : "To"} fallback={to} />
         {props.length > 1 && <SelectFilter name="property" allLabel="All properties" options={props.map((p) => ({ value: p.id, label: p.name }))} />}
         <SelectFilter name="room" allLabel={report === "room" ? "Select a room…" : "All rooms"} options={rooms.map((r) => ({ value: r.id, label: `Room ${r.room_number}` }))} />
-        {["occupancy", "arrivals", "departures", "cleaning"].includes(report) && <SelectFilter name="group" allLabel="Daily" options={[{ value: "month", label: "Monthly" }]} />}
+        {report === "requests" && <SelectFilter name="by" allLabel="By request type" options={[{ value: "list", label: "Every request" }]} />}
+        {["occupancy", "arrivals", "departures", "cleaning", "requests"].includes(report) && <SelectFilter name="group" allLabel="Daily" options={[{ value: "month", label: "Monthly" }]} />}
         {report === "durations" && <SelectFilter name="by" allLabel="By room" options={[{ value: "person", label: "By housekeeper" }, { value: "type", label: "By cleaning type" }]} />}
       </FilterBar>
       <ReportView spec={spec} />

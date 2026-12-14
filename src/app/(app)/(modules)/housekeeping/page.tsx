@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { RoomFlags } from "@/components/rooms/room-flags";
 import { Plus, SprayCan } from "lucide-react";
 import { createClient } from "@/lib/supabase/server";
 import { getProperties } from "@/lib/auth";
@@ -75,6 +76,7 @@ export default async function HousekeepingPage({ searchParams }: { searchParams:
                 <div className="flex items-start justify-between gap-3">
                   <Link href={`/housekeeping/${t.id}`} className="min-w-0 hover:opacity-80">
                     <p className="text-lg font-semibold text-navy-950">Room {t.room.room_number}</p>
+                    {(t.status === "pending" || t.status === "in_progress") && <RoomFlags className="mt-1" dnd={t.room.dnd} makeUp={t.room.make_up_requested} vip={t.stay?.guest?.vip} />}
                     <p className="truncate text-xs text-navy-500">{TASK_TYPE[t.task_type]}{multi ? ` · ${t.property.name}` : ""}{t.stay?.guest ? ` · ${t.stay.guest.full_name}` : ""}</p>
                   </Link>
                   <div className="flex shrink-0 flex-wrap justify-end gap-1.5"><PriorityBadge priority={t.priority} /><TaskStatusBadge status={t.status} /></div>

@@ -9,12 +9,14 @@ import type { ActionState, HousekeepingTask } from "@/lib/types";
 type RoomOpt = { id: string; room_number: string; name: string | null; property_id: string };
 type PropOpt = { id: string; name: string; today: string };
 type StayOpt = { id: string; room_id: string; label: string };
+type MemberOpt = { user_id: string; display_name: string; role: string; active: boolean };
 
 export function TaskForm({
   task,
   rooms,
   properties,
   stays,
+  team = [],
   defaults,
   action,
   cancelHref,
@@ -23,6 +25,7 @@ export function TaskForm({
   rooms: RoomOpt[];
   properties: PropOpt[];
   stays: StayOpt[];
+  team?: MemberOpt[];
   defaults?: { room_id?: string; scheduled_date?: string; stay_id?: string; task_type?: string };
   action: (p: ActionState, fd: FormData) => Promise<ActionState>;
   cancelHref: string;
@@ -32,6 +35,8 @@ export function TaskForm({
   const [roomId, setRoomId] = React.useState(initialRoom?.id ?? "");
   const today = properties.find((p) => p.id === propertyId)?.today ?? new Date().toISOString().slice(0, 10);
   const roomStays = stays.filter((s) => s.room_id === roomId);
+  const [memberId, setMemberId] = React.useState(task?.assigned_user_id ?? "");
+  const activeTeam = team.filter((m) => m.active || m.user_id === memberId);
   const locked = task && task.status !== "pending" && task.status !== "cancelled";
 
   return (
@@ -58,9 +63,18 @@ export function TaskForm({
           {locked && <input type="hidden" name="scheduled_date" value={task.scheduled_date} />}
           <Input id="scheduled_date" name={locked ? undefined : "scheduled_date"} type="date" disabled={!!locked} defaultValue={task?.scheduled_date ?? defaults?.scheduled_date ?? today} />
         </FormField>
-        <FormField name="assigned_to" label="Assigned person" hint="Optional">
-          <Input id="assigned_to" name="assigned_to" defaultValue={task?.assigned_to ?? ""} placeholder="Housekeeper name" />
-        </FormField>
+        {activeTeam.length > 0 ? (
+          <FormField name="assigned_user_id" label="Assign to" hint={memberId ? "Shows in their staff app" : "Unassigned tasks are visible to all staff"}>
+            <Select id="assigned_user_id" name="assigned_user_id" value={memberId} onChange={(e) => setMemberId(e.target.value)}>
+              <option value="">Anyone on the team</option>
+              {activeTeam.map((m) => <option key={m.user_id} value={m.user_id}>{m.display_name}{m.active ? "" : " (paused)"}</option>)}
+            </Select>
+          </FormField>
+        ) : (
+          <FormField name="assigned_to" label="Assigned person" hint="Optional. Add staff accounts in Settings → Team.">
+            <Input id="assigned_to" name="assigned_to" defaultValue={task?.assigned_to ?? ""} placeholder="Housekeeper name" />
+          </FormField>
+        )}
         <FormField name="priority" label="Priority">
           <Select id="priority" name="priority" defaultValue={task?.priority ?? "normal"}>
             <option value="low">Low</option><option value="normal">Normal</option><option value="high">High</option><option value="urgent">Urgent</option>

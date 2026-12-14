@@ -20,7 +20,10 @@ OceanX Housekeeping is a room-management and housekeeping app from **OceanX**. U
 | Calendar | Day, week and month views of arrivals, departures, check-ins, check-outs and cleaning. Colour-coded and clickable |
 | Room details | Current stay, quick actions (check in/out, start or complete cleaning, override status, out of service), maintenance and an activity timeline |
 | Notifications | In-app alerts for arrivals, departures, overdue check-outs, rooms waiting for cleaning, completed cleaning and subscription reminders. Each type can be switched off |
-| Reports | Occupancy, arrivals, departures, cleaning, cleaning duration and room cleaning history. Filter by date, property and room; export to **CSV** or **PDF** |
+| Team (staff accounts) | **Settings → Team**: the owner creates logins for housekeepers, maintenance staff and supervisors, with pause, password reset and remove. Staff use a separate mobile app at `/staff` to see the rooms to clean, start and finish cleaning, take guest requests, set DND / Make Up Room and report problems. They cannot see guest details, reports, billing or settings |
+| Guest requests by QR | Each room has a QR code (printable sheet at **Rooms → QR codes**). Guests scan it, with no app or login, to ask for towels, toiletries, water, laundry, a repair or anything else, and to turn Do Not Disturb or Make Up Room on or off. Requests appear live in **Requests** and in the staff app, with notifications |
+| DND / Make Up Room / VIP | Room flags shown on room cards, cleaning tasks and the staff app. Check-out clears both flags, and finishing a cleaning clears Make Up Room. Guests can be marked VIP |
+| Reports | Occupancy, arrivals, departures, cleaning, cleaning duration, room cleaning history, **guest requests** (volume by type, average response and completion time) and **staff performance**. Filter by date, property and room; export to **CSV** or **PDF** |
 | Search | Global search (⌘K / Ctrl K) across rooms, guests, stays and properties |
 | Subscription | Bank-transfer instructions, payment submission with receipt upload, and payment and subscription history |
 | Admin | Separate `/admin` area: customers, subscriptions (activate, extend, suspend, reactivate), payment verification, plan prices and bank details |
@@ -181,6 +184,8 @@ tests/db/              database integration tests
 - Mutations run as server actions. Each one re-checks authentication and subscription status, and the database enforces the same rules again.
 - Admin operations are `SECURITY DEFINER` functions that call `assert_admin()`. The `/admin` routes also call `requireAdmin()` on the server.
 - Payment receipts are stored in a **private** storage bucket, in a folder per user. Only the owner and admins can read them, through short-lived signed URLs.
+- Staff accounts are created on the server with the service-role key. They have **no table access** to their employer's data. Everything goes through `staff_*` database functions, which check on every call that the caller is an active team member and that the employer's subscription is active.
+- The guest QR page works without a login, but only through `guest_*` functions. These require the room's 64-character random token and are rate-limited: at most 6 open requests per room and 4 per 10 minutes. The owner can issue a new code for a room at any time.
 - A subscription becomes active only when an admin verifies a payment or activates it manually.
 
 © OceanX. All rights reserved.

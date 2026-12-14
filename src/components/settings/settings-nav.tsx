@@ -1,13 +1,14 @@
 "use client";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Bell, Building2, CreditCard, KeyRound, Mail, User } from "lucide-react";
+import { Bell, Building2, CreditCard, KeyRound, Mail, User, Users } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 const ITEMS = [
   { href: "/settings", label: "Profile", icon: User },
   { href: "/settings/account", label: "Account", icon: Mail },
   { href: "/settings/properties", label: "Property preferences", icon: Building2 },
+  { href: "/settings/team", label: "Team", icon: Users },
   { href: "/settings/notifications", label: "Notifications", icon: Bell },
   { href: "/settings/subscription", label: "Subscription", icon: CreditCard },
   { href: "/settings/security", label: "Security & password", icon: KeyRound },

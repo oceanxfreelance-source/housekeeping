@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { VipChip } from "@/components/rooms/room-flags";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { CalendarPlus, Mail, Pencil, Phone, Trash2, ClipboardList } from "lucide-react";
@@ -41,7 +42,7 @@ export default async function GuestPage({ params }: { params: Promise<{ id: stri
     <>
       <PageHeader
         back={<BackLink href="/guests">Guests</BackLink>}
-        title={g.full_name}
+        title={<span className="flex flex-wrap items-center gap-3">{g.full_name}{g.vip && <VipChip />}</span>}
         description={[g.country, `Guest since ${formatDate(g.created_at.slice(0, 10))}`].filter(Boolean).join(" · ")}
         actions={
           <>

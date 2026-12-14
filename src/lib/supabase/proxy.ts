@@ -1,7 +1,7 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 
-const PUBLIC_PREFIXES = ["/manifest.webmanifest", "/sw.js", "/offline.html", "/icons", "/terms", "/privacy", "/preview", "/login", "/register", "/forgot-password", "/auth", "/pricing"];
+const PUBLIC_PREFIXES = ["/manifest.webmanifest", "/sw.js", "/offline.html", "/icons", "/terms", "/privacy", "/preview", "/login", "/register", "/forgot-password", "/auth", "/pricing", "/r"];
 
 const PUBLIC_ASSETS = ["/manifest.webmanifest", "/sw.js", "/offline.html", "/icons"];
 

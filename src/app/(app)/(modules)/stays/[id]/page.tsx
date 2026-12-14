@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { VipChip } from "@/components/rooms/room-flags";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Pencil, SprayCan, Trash2 } from "lucide-react";
@@ -40,7 +41,7 @@ export default async function StayPage({ params }: { params: Promise<{ id: strin
     <>
       <PageHeader
         back={<BackLink href="/stays">Stays</BackLink>}
-        title={<span className="flex flex-wrap items-center gap-3">{s.guest.full_name}<StayStatusBadge status={s.status} /></span>}
+        title={<span className="flex flex-wrap items-center gap-3">{s.guest.full_name}{s.guest.vip && <VipChip />}<StayStatusBadge status={s.status} /></span>}
         description={<>Room <Link href={`/rooms/${s.room.id}`} className="hover:text-navy-800">{s.room.room_number}</Link> · {s.property.name}</>}
         actions={
           <>

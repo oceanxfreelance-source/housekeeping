@@ -85,3 +85,8 @@ export function nights(arrival: string, departure: string): number {
 export function daysUntil(iso: string | null | undefined): number {
   return iso ? Math.ceil((Date.parse(iso) - Date.now()) / 86_400_000) : 0;
 }
+
+/** ISO timestamp for n days before now. */
+export function isoDaysAgo(n: number): string {
+  return new Date(Date.now() - n * 86_400_000).toISOString();
+}

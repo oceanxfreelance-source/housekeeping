@@ -1,6 +1,6 @@
 "use client";
 import { FormField } from "@/components/ui/action-form";
-import { Input, Textarea } from "@/components/ui/input";
+import { Checkbox, Input, Textarea } from "@/components/ui/input";
 import type { Guest } from "@/lib/types";
 
 export function GuestFields({ guest, compact }: { guest?: Guest; compact?: boolean }) {
@@ -18,6 +18,7 @@ export function GuestFields({ guest, compact }: { guest?: Guest; compact?: boole
       <FormField name="country" label="Country" className={compact ? "sm:col-span-2" : undefined}>
         <Input id="country" name="country" defaultValue={guest?.country ?? ""} list="countries" />
       </FormField>
+      <Checkbox name="vip" defaultChecked={guest?.vip} label="VIP guest" description="Highlighted with a gold VIP tag on rooms, stays and the staff app" className="sm:col-span-2" />
       {!compact && (
         <FormField name="notes" label="Additional notes" className="sm:col-span-2">
           <Textarea id="notes" name="notes" defaultValue={guest?.notes ?? ""} rows={3} placeholder="Preferences, allergies, special requests…" />

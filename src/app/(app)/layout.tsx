@@ -1,5 +1,6 @@
 import { daysUntil } from "@/lib/format";
 import Link from "next/link";
+import { redirect } from "next/navigation";
 import { AppShell } from "@/components/layout/app-shell";
 import { requireProfile, getSubscription } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
@@ -7,13 +8,16 @@ import type { Notification } from "@/lib/types";
 
 export default async function AppLayout({ children }: { children: React.ReactNode }) {
   const profile = await requireProfile();
+  // Staff accounts use the separate staff app and never see owner modules.
+  if (profile.account_type === "staff") redirect("/staff");
   const supabase = await createClient();
   // Time-based reminders (throttled in the database to once every 10 minutes).
   await supabase.rpc("generate_notifications", { p_force: false });
-  const [sub, unreadRes, recentRes] = await Promise.all([
+  const [sub, unreadRes, recentRes, reqRes] = await Promise.all([
     getSubscription(),
     supabase.from("notifications").select("id", { count: "exact", head: true }).is("read_at", null),
     supabase.from("notifications").select("*").order("created_at", { ascending: false }).limit(8),
+    supabase.from("service_requests").select("id", { count: "exact", head: true }).eq("status", "new"),
   ]);
 
   let banner: React.ReactNode = null;
@@ -38,7 +42,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
 
   return (
     <AppShell
-      user={{ name: profile.full_name, email: profile.email, isAdmin: profile.role === "admin", company: profile.company_name }}
+      user={{ name: profile.full_name, email: profile.email, isAdmin: profile.role === "admin", company: profile.company_name, openRequests: reqRes.count ?? 0 }}
       unread={unreadRes.count ?? 0}
       recent={(recentRes.data as Notification[]) ?? []}
       banner={banner}
