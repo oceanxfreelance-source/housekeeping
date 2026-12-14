@@ -7,9 +7,7 @@ import { createClient } from "@/lib/supabase/server";
 import type { Notification } from "@/lib/types";
 
 export default async function AppLayout({ children }: { children: React.ReactNode }) {
-  const t0 = performance.now();
   const profile = await requireProfile();
-  const t1 = performance.now();
   // Staff accounts use the separate staff app and never see owner modules.
   if (profile.account_type === "staff") redirect("/staff");
   const supabase = await createClient();
@@ -23,13 +21,6 @@ export default async function AppLayout({ children }: { children: React.ReactNod
     supabase.from("service_requests").select("id", { count: "exact", head: true }).eq("status", "new"),
   ]);
 
-  console.log(`[timing] layout profile=${Math.round(t1 - t0)}ms parallel=${Math.round(performance.now() - t1)}ms`);
-  const tn = performance.now();
-  await supabase.rpc("generate_notifications", { p_force: true });
-  console.log(`[timing] generate_notifications(force)=${Math.round(performance.now() - tn)}ms`);
-  const tq = performance.now();
-  await supabase.from("profiles").select("id").limit(1);
-  console.log(`[timing] simple query=${Math.round(performance.now() - tq)}ms`);
   let banner: React.ReactNode = null;
   if (sub) {
     const days = daysUntil;
