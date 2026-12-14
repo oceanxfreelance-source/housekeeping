@@ -1,26 +1,81 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
+/* OceanX design tokens */
+@theme {
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
+  --color-navy-50: #f3f6fb;
+  --color-navy-100: #e4eaf4;
+  --color-navy-200: #c9d4e6;
+  --color-navy-300: #9eb0cf;
+  --color-navy-400: #6d84ad;
+  --color-navy-500: #4b628f;
+  --color-navy-600: #384c75;
+  --color-navy-700: #2b3b5e;
+  --color-navy-800: #1b2848;
+  --color-navy-900: #0f1a33;
+  --color-navy-950: #0a1226;
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+  --color-ocean-50: #ecfbff;
+  --color-ocean-100: #d2f3fd;
+  --color-ocean-200: #a9e7fa;
+  --color-ocean-300: #6fd5f4;
+  --color-ocean-400: #2fbbe6;
+  --color-ocean-500: #0b9fcc;
+  --color-ocean-600: #0880ab;
+  --color-ocean-700: #0c668a;
+  --color-ocean-800: #115570;
+  --color-ocean-900: #13475f;
+
+  --shadow-card: 0 1px 2px rgb(15 26 51 / 0.04), 0 1px 3px rgb(15 26 51 / 0.06);
+  --shadow-lift: 0 4px 12px rgb(15 26 51 / 0.08), 0 2px 4px rgb(15 26 51 / 0.04);
+  --shadow-pop: 0 20px 48px rgb(15 26 51 / 0.18), 0 4px 12px rgb(15 26 51 / 0.08);
+
+  --animate-fade-in: fade-in 160ms ease-out;
+  --animate-pop-in: pop-in 180ms cubic-bezier(0.2, 0.9, 0.3, 1.2);
+
+  @keyframes fade-in {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+  @keyframes pop-in {
+    from { opacity: 0; transform: translateY(6px) scale(0.98); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
   }
 }
 
+:root {
+  color-scheme: light;
+}
+
+html {
+  -webkit-tap-highlight-color: transparent;
+}
+
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  @apply bg-navy-50/60 text-navy-900 antialiased;
+  font-feature-settings: "cv11", "ss01";
+}
+
+::selection {
+  @apply bg-ocean-200 text-navy-900;
+}
+
+:focus-visible {
+  @apply outline-2 outline-offset-2 outline-ocean-500;
+}
+
+dialog::backdrop {
+  background: rgb(10 18 38 / 0.45);
+  backdrop-filter: blur(2px);
+}
+
+@utility scrollbar-thin {
+  scrollbar-width: thin;
+  scrollbar-color: var(--color-navy-200) transparent;
+}
+
+@media print {
+  aside, header, nav, .no-print { display: none !important; }
+  body { background: white; }
 }
