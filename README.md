@@ -59,11 +59,11 @@ These rules live in Postgres (constraints, triggers, RLS and `SECURITY DEFINER` 
    - Site URL: `https://your-domain` (your Vercel URL)
    - Redirect URLs: `https://your-domain/auth/callback`, `https://your-domain/auth/confirm`, and `http://localhost:3000/auth/callback` for development.
 4. **Authentication → Providers → Email:** keep *Confirm email* on for production. When it is off, users are signed in straight after registering.
-5. **Make yourself an OceanX admin.** Register in the app first, then run this in the SQL editor:
+5. **Make yourself an OceanX admin.** Either set `OCEANX_ADMIN_EMAILS=you@oceanx.example` in Vercel and redeploy, or register in the app first and then run this in the SQL editor:
    ```sql
    update public.profiles set role = 'admin' where email = 'you@oceanx.example';
    ```
-   The `role` column cannot be changed from the app; a trigger blocks it. This SQL is the only way to grant admin.
+   Users cannot change the `role` column from the app; a trigger blocks it.
 6. **Payment details.** In the app, go to **Admin → Settings** and enter the bank name, account name and number, support contacts, prices and trial length. Customers see these on **Settings → Subscription**.
 7. **Optional: expire subscriptions on a schedule.** The app already treats lapsed subscriptions as expired when it reads them. To also update the stored status, enable `pg_cron` and run:
    ```sql
@@ -93,7 +93,8 @@ Open <http://localhost:3000>.
 | `NEXT_PUBLIC_SUPABASE_URL` | app | Supabase project URL |
 | `NEXT_PUBLIC_SUPABASE_ANON_KEY` | app | Public anon key. Safe in the browser because RLS protects all data |
 | `NEXT_PUBLIC_SITE_URL` | app | Public URL used in email links (no trailing slash) |
-| `SUPABASE_SERVICE_ROLE_KEY` | **tests only** | Used only by `npm run test:db`. **Never** set it on Vercel or prefix it with `NEXT_PUBLIC_`. The app does not use it |
+| `SUPABASE_SERVICE_ROLE_KEY` | server only (optional) | Set automatically by the Vercel Supabase integration. When present, sign-up creates accounts already confirmed (no confirmation email), and the server can grant admin to `OCEANX_ADMIN_EMAILS`. Used only in `src/lib/supabase/admin.ts` (`server-only`). **Never** prefix it with `NEXT_PUBLIC_` |
+| `OCEANX_ADMIN_EMAILS` | server only (optional) | Comma-separated emails that are made OceanX admins when they sign in. Needs `SUPABASE_SERVICE_ROLE_KEY` |
 
 ## 3. Deploy to Vercel
 

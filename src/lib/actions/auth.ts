@@ -2,6 +2,7 @@
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { createClient } from "@/lib/supabase/server";
+import { createAdminClient } from "@/lib/supabase/admin";
 import { env } from "@/lib/env";
 import { formObject, zodErrors } from "@/lib/actions/helpers";
 import { passwordSchema, timezoneSchema } from "@/lib/validation";
@@ -41,6 +42,27 @@ export async function signUp(_: ActionState, fd: FormData): Promise<ActionState>
   if (!parsed.success) return zodErrors(parsed.error);
   const { email, password, full_name, company_name, timezone } = parsed.data;
   const supabase = await createClient();
+
+  // When the server holds the service-role key, create the account already
+  // confirmed and sign straight in (no confirmation email needed).
+  const admin = createAdminClient();
+  if (admin) {
+    const { error: createErr } = await admin.auth.admin.createUser({
+      email,
+      password,
+      email_confirm: true,
+      user_metadata: { full_name, company_name: company_name || null, timezone },
+    });
+    if (createErr) {
+      const msg = createErr.message.toLowerCase();
+      if (msg.includes("registered") || msg.includes("exists")) return { error: "An account with this email already exists. Try signing in." };
+      return { error: createErr.message };
+    }
+    const { error: signInErr } = await supabase.auth.signInWithPassword({ email, password });
+    if (signInErr) return { ok: true, message: "Account created — please sign in", redirectTo: "/login" };
+    return { ok: true, message: "Account created — welcome to OceanX Housekeeping", redirectTo: "/dashboard?welcome=1" };
+  }
+
   const { data, error } = await supabase.auth.signUp({
     email,
     password,

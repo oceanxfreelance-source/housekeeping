@@ -2,6 +2,7 @@ import "server-only";
 import { cache } from "react";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
+import { bootstrapAdminEmails, createAdminClient } from "@/lib/supabase/admin";
 import type { MySubscription, Profile, Property } from "@/lib/types";
 
 /** Verified user for this request (validated with Supabase Auth, not just the cookie). */
@@ -16,7 +17,16 @@ export const getProfile = cache(async (): Promise<Profile | null> => {
   if (!user) return null;
   const supabase = await createClient();
   const { data } = await supabase.from("profiles").select("*").eq("id", user.id).maybeSingle();
-  return (data as Profile) ?? null;
+  const profile = (data as Profile) ?? null;
+  // Grant the admin role to emails configured in OCEANX_ADMIN_EMAILS (server-side only).
+  if (profile && profile.role !== "admin" && user.email && bootstrapAdminEmails().includes(user.email.toLowerCase())) {
+    const admin = createAdminClient();
+    if (admin) {
+      const { error } = await admin.from("profiles").update({ role: "admin" }).eq("id", user.id);
+      if (!error) return { ...profile, role: "admin" } as Profile;
+    }
+  }
+  return profile;
 });
 
 export async function requireUser() {
