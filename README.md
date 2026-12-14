@@ -97,6 +97,11 @@ Open <http://localhost:3000>.
 
 ## 3. Deploy to Vercel
 
+**Easiest:** in the Vercel project, open **Storage → Create Database → Supabase** and connect it to the project. Vercel then sets the Supabase variables automatically. `npm run build` runs `scripts/migrate.mjs` first, which applies any new files in `supabase/migrations/` to the connected database using `POSTGRES_URL_NON_POOLING`. Each file runs once and is tracked in `oceanx_meta.migrations`. Without that variable, the build skips migrations.
+
+**Manual setup:**
+
+
 1. Push this repository to GitHub and import it in Vercel. Framework: Next.js; defaults are fine.
 2. Add the three `NEXT_PUBLIC_*` variables for Production and Preview. Set `NEXT_PUBLIC_SITE_URL` to the production URL.
 3. Deploy, then update Supabase's Site URL and Redirect URLs to the deployed domain (step 1.3).
