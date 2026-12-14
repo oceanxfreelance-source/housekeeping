@@ -3,12 +3,19 @@ import { NextResponse, type NextRequest } from "next/server";
 
 const PUBLIC_PREFIXES = ["/manifest.webmanifest", "/sw.js", "/offline.html", "/icons", "/login", "/register", "/forgot-password", "/auth", "/pricing"];
 
+const PUBLIC_ASSETS = ["/manifest.webmanifest", "/sw.js", "/offline.html", "/icons"];
+
 /** Refreshes the Supabase session cookie and guards private routes. */
 export async function updateSession(request: NextRequest) {
   let response = NextResponse.next({ request });
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
   const key = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
-  if (!url || !key) return response;
+  if (!url || !key) {
+    // Not connected to Supabase yet: show the setup screen instead of crashing.
+    const p = request.nextUrl.pathname;
+    if (p === "/setup" || PUBLIC_ASSETS.some((a) => p === a || p.startsWith(`${a}/`))) return response;
+    return NextResponse.redirect(new URL("/setup", request.url));
+  }
 
   const supabase = createServerClient(url, key, {
     cookies: {
