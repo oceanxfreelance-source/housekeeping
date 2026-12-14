@@ -4,7 +4,7 @@ OceanX Housekeeping is a room-management and housekeeping app from **OceanX**. U
 
 - **Stack:** Next.js 16 (App Router) · TypeScript · Tailwind CSS v4 · Supabase (Postgres, Auth, Storage, RLS) · Lucide · Recharts
 - **Hosting:** Vercel, with Supabase as the backend
-- **Plan:** one plan at **MVR 149/month** or **MVR 1,490/year**, paid by manual bank transfer and verified by an OceanX admin
+- **Plan:** one plan at **MVR 99/month** or **MVR 990/year** (prices are editable in Admin → Settings), paid by manual bank transfer and verified by an OceanX admin
 
 ---
 

@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
-import { BedDouble, Building2, ClipboardList, Plus } from "lucide-react";
+import { BedDouble, Building2, ClipboardList, Plus, Sparkles } from "lucide-react";
+import { ActionButton } from "@/components/ui/action-button";
+import { loadSampleData, removeSampleData } from "@/lib/actions/sample";
 import { PageHeader } from "@/components/ui/misc";
 import { ButtonLink } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -23,9 +25,22 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
   const supabase = await createClient();
   const { count: roomCount } = await supabase.from("rooms").select("id", { count: "exact", head: true });
   if (!roomCount) return <Onboarding name={first} step={2} propertyId={props[0].id} />;
+  const hasSample = props.some((p) => p.notes?.startsWith("Sample data"));
 
   return (
     <>
+      {hasSample && (
+        <div className="mb-5 flex flex-col gap-3 rounded-2xl bg-violet-50 p-4 ring-1 ring-violet-200 sm:flex-row sm:items-center">
+          <Sparkles className="size-5 shrink-0 text-violet-600" />
+          <p className="flex-1 text-sm text-violet-900">
+            <b>You&apos;re exploring sample data</b> in &ldquo;Coral Guesthouse (Sample)&rdquo;. Try checking guests in and out, starting cleaning and opening reports. Remove it whenever you&apos;re ready to add your own property.
+          </p>
+          <ActionButton action={removeSampleData} size="sm" variant="secondary"
+            confirm={{ title: "Remove sample data?", description: "The sample property, its rooms, stays, tasks and sample guests will be deleted. Your own data is not affected.", confirmLabel: "Remove sample data", danger: true }}>
+            Remove sample data
+          </ActionButton>
+        </div>
+      )}
       <PageHeader
         title={first ? `Good ${greeting(tz)}, ${first}` : "Dashboard"}
         description={formatDate(todayIn(tz), { weekday: "long" })}
@@ -74,6 +89,16 @@ function Onboarding({ name, step = 1, propertyId }: { name?: string; step?: numb
           );
         })}
       </div>
+      {step === 1 && (
+        <Card className="mt-6 flex flex-col gap-4 bg-gradient-to-br from-violet-50 to-ocean-50 p-5 sm:flex-row sm:items-center">
+          <div className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-violet-600 text-white"><Sparkles className="size-5" /></div>
+          <div className="flex-1">
+            <p className="font-semibold text-navy-900">Just looking around?</p>
+            <p className="text-sm text-navy-600">Load a sample guesthouse with 8 rooms, guests, stays and cleaning tasks. You can remove it with one click.</p>
+          </div>
+          <ActionButton action={loadSampleData} variant="primary">Explore with sample data</ActionButton>
+        </Card>
+      )}
     </div>
   );
 }

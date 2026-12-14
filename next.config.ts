@@ -4,6 +4,7 @@ const nextConfig: NextConfig = {
   // Every page in OceanX Housekeeping is user-specific and authenticated, so
   // pages render dynamically per request (no shared caching of private data).
   poweredByHeader: false,
+  devIndicators: false,
   turbopack: {
     rules: {
       "*.css": {

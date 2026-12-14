@@ -3,7 +3,7 @@ import { ArrowRight, CalendarClock, User, Users } from "lucide-react";
 import { RoomStatusBadge } from "@/components/ui/status";
 import { ROOM_STATUS } from "@/lib/constants";
 import { toneDot } from "@/components/ui/badge";
-import { formatDate, relativeDay } from "@/lib/format";
+import { relativeDay } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import type { RoomOverview } from "@/lib/types";
 
@@ -30,7 +30,7 @@ export function RoomCard({ room, showProperty }: { room: RoomOverview; showPrope
       <div className="mt-3 min-h-[2.5rem] space-y-1 text-xs text-navy-600">
         {room.current_guest_name ? (
           <>
-            <p className="flex items-center gap-1.5 truncate"><User className="size-3.5 text-navy-400" />{room.current_guest_name}</p>
+            <p className="flex min-w-0 items-center gap-1.5"><User className="size-3.5 shrink-0 text-navy-400" /><span className="truncate">{room.current_guest_name}</span></p>
             <p className={cn("flex items-center gap-1.5", room.is_overstay && "font-medium text-rose-600")}>
               <CalendarClock className="size-3.5 text-navy-400" />
               Out {relativeDay(room.current_expected_checkout!, room.local_today)}
@@ -38,9 +38,13 @@ export function RoomCard({ room, showProperty }: { room: RoomOverview; showPrope
             </p>
           </>
         ) : room.next_guest_name ? (
-          <p className="flex items-center gap-1.5 truncate"><ArrowRight className="size-3.5 text-navy-400" />
-            Next: {room.next_guest_name} · {room.next_arrival_date === room.local_today ? "today" : formatDate(room.next_arrival_date, { year: undefined })}
-          </p>
+          <>
+            <p className="flex min-w-0 items-center gap-1.5"><ArrowRight className="size-3.5 shrink-0 text-navy-400" /><span className="truncate">Next: {room.next_guest_name}</span></p>
+            <p className="flex items-center gap-1.5">
+              <CalendarClock className="size-3.5 shrink-0 text-navy-400" />
+              Arrives {relativeDay(room.next_arrival_date!, room.local_today)}
+            </p>
+          </>
         ) : (
           <p className="text-navy-400">No upcoming guests</p>
         )}

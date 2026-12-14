@@ -28,7 +28,7 @@ export function RegisterForm() {
       <FormField name="terms" label="Terms">
         <label className="flex items-start gap-2.5 text-sm text-navy-600">
           <input type="checkbox" name="terms" className="mt-0.5 size-4 accent-ocean-600" />
-          I agree to the OceanX Housekeeping terms of service and privacy policy.
+          <span>I agree to the OceanX Housekeeping <a href="/terms" target="_blank" className="font-medium text-ocean-700 underline-offset-2 hover:underline">terms of service</a> and <a href="/privacy" target="_blank" className="font-medium text-ocean-700 underline-offset-2 hover:underline">privacy policy</a>.</span>
         </label>
       </FormField>
       <SubmitButton className="w-full" size="lg">Create account</SubmitButton>

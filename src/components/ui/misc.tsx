@@ -78,9 +78,9 @@ export function StatCard({
   const inner = (
     <div className="flex items-start justify-between gap-3">
       <div className="min-w-0">
-        <p className="truncate text-xs font-medium text-navy-500 sm:text-[13px]">{label}</p>
+        <p className="text-xs leading-snug font-medium text-navy-500 sm:text-[13px]">{label}</p>
         <p className="mt-1.5 text-2xl font-semibold tracking-tight text-navy-950 tabular-nums">{value}</p>
-        {hint && <p className="mt-1 truncate text-xs text-navy-400">{hint}</p>}
+        {hint && <p className="mt-1 text-xs leading-snug text-navy-400">{hint}</p>}
       </div>
       <div className={cn("flex size-9 shrink-0 items-center justify-center rounded-xl", toneCls)}>
         <Icon className="size-[18px]" />
