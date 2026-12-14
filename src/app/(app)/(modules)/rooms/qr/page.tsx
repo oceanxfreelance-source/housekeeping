@@ -76,6 +76,9 @@ export default async function RoomQrPage({ searchParams }: { searchParams: Promi
               <div className="mt-4 opacity-70">
                 <Logo compact />
               </div>
+              <a href={c.url} target="_blank" rel="noreferrer" data-room={c.room_number} className="mt-3 text-xs font-medium text-ocean-700 hover:underline print:hidden">
+                Preview guest page ↗
+              </a>
             </div>
           ))}
         </div>
