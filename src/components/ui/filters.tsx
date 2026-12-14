@@ -92,12 +92,12 @@ export function SelectFilter({
   );
 }
 
-export function DateFilter({ name, label, className }: { name: string; label: string; className?: string }) {
+export function DateFilter({ name, label, className, fallback }: { name: string; label: string; className?: string; fallback?: string }) {
   const { update, params } = useQueryUpdater();
   return (
     <label className={cn("flex items-center gap-2 text-xs font-medium text-navy-500", className)}>
       <span className="shrink-0">{label}</span>
-      <Input type="date" className="h-10 w-auto" value={params.get(name) ?? ""} onChange={(e) => update({ [name]: e.target.value })} />
+      <Input type="date" className="h-10 w-auto" value={params.get(name) ?? fallback ?? ""} onChange={(e) => update({ [name]: e.target.value })} />
     </label>
   );
 }

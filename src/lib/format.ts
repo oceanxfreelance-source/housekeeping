@@ -80,3 +80,8 @@ export function formatMoney(amount: number, currency = "MVR"): string {
 export function nights(arrival: string, departure: string): number {
   return Math.max(0, diffDays(arrival, departure));
 }
+
+/** Whole days from now until an ISO timestamp (rounded up; 0 when missing). */
+export function daysUntil(iso: string | null | undefined): number {
+  return iso ? Math.ceil((Date.parse(iso) - Date.now()) / 86_400_000) : 0;
+}

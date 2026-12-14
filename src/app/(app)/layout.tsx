@@ -1,3 +1,4 @@
+import { daysUntil } from "@/lib/format";
 import Link from "next/link";
 import { AppShell } from "@/components/layout/app-shell";
 import { requireProfile, getSubscription } from "@/lib/auth";
@@ -17,7 +18,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
 
   let banner: React.ReactNode = null;
   if (sub) {
-    const days = (iso: string | null) => (iso ? Math.ceil((Date.parse(iso) - Date.now()) / 86_400_000) : 0);
+    const days = daysUntil;
     if (sub.effective_status === "trialing" && days(sub.trial_ends_at) <= 7) {
       banner = <Banner tone="violet">Your free trial ends in {days(sub.trial_ends_at)} day{days(sub.trial_ends_at) === 1 ? "" : "s"}.</Banner>;
     } else if (sub.effective_status === "active" && days(sub.current_period_end) <= 5) {

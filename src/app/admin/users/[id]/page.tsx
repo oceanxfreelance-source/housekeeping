@@ -10,7 +10,7 @@ import { PaymentBadge, SubscriptionBadge } from "@/components/ui/status";
 import { ActivateForm, ExtendForm, ReviewButtons, SuspendForm } from "@/components/admin/admin-forms";
 import { reactivateSubscription } from "@/lib/actions/admin";
 import { formatDate, formatDateTime, formatMoney } from "@/lib/format";
-import { isUuid } from "@/lib/utils";
+import { isUuid, pluralize } from "@/lib/utils";
 import type { PaymentSubmission, Profile, SubscriptionRecord, SubscriptionStatus } from "@/lib/types";
 
 export const metadata = { title: "Customer" };
@@ -78,7 +78,7 @@ export default async function AdminUser({ params }: { params: Promise<{ id: stri
         </Card>
       </div>
       <Card className="mt-6">
-        <CardHeader title="Properties" description={`${d.properties.length} properties · ${d.properties.reduce((a, p) => a + p.room_count, 0)} rooms`} />
+        <CardHeader title="Properties" description={`${pluralize(d.properties.length, "property", "properties")} · ${pluralize(d.properties.reduce((a, p) => a + p.room_count, 0), "room")}`} />
         {d.properties.length === 0 ? <p className="px-5 py-6 text-sm text-navy-400">No properties yet.</p> : (
           <Table><thead><tr><Th>Name</Th><Th>Address</Th><Th>Rooms</Th><Th>Created</Th></tr></thead>
             <tbody>{d.properties.map((p) => <tr key={p.id}><Td className="font-medium">{p.name}</Td><Td>{p.address ?? "—"}</Td><Td>{p.room_count}</Td><Td>{formatDate(p.created_at.slice(0, 10))}</Td></tr>)}</tbody>

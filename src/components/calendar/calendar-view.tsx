@@ -88,7 +88,7 @@ export function CalendarView({ view, anchor, today, events, qs }: { view: View; 
       {view === "week" && (
         <div className="grid grid-cols-1 divide-y divide-navy-100 md:grid-cols-7 md:divide-x md:divide-y-0">
           {Array.from({ length: 7 }, (_, i) => addDays(startOfWeek(anchor), i)).map((d) => (
-            <div key={d} className={cn("min-h-40 p-2", d === today && "bg-ocean-50/40")}>
+            <div key={d} className={cn("p-2 md:min-h-40", d === today && "bg-ocean-50/40")}>
               <button onClick={() => setDayMenu(d)} className="mb-2 flex w-full items-baseline justify-between rounded-lg px-1 py-0.5 text-left hover:bg-navy-50">
                 <span className="text-xs font-medium text-navy-500 uppercase">{new Date(`${d}T00:00:00Z`).toLocaleDateString("en-GB", { weekday: "short", timeZone: "UTC" })}</span>
                 <span className={cn("text-sm font-semibold", d === today ? "flex size-6 items-center justify-center rounded-full bg-ocean-600 text-white" : "text-navy-900")}>{Number(d.slice(8))}</span>

@@ -198,8 +198,8 @@ export default async function ReportsPage({ searchParams }: { searchParams: Prom
       <PageHeader title="Reports" description="Real data from your properties, with PDF and CSV export" />
       <LinkTabs active={report} tabs={REPORTS.map((r) => ({ ...r, href: href(r.key) }))} />
       <FilterBar>
-        {report !== "room" && <DateFilter name="from" label="From" />}
-        <DateFilter name="to" label={report === "room" ? "Up to" : "To"} />
+        {report !== "room" && <DateFilter name="from" label="From" fallback={from} />}
+        <DateFilter name="to" label={report === "room" ? "Up to" : "To"} fallback={to} />
         {props.length > 1 && <SelectFilter name="property" allLabel="All properties" options={props.map((p) => ({ value: p.id, label: p.name }))} />}
         <SelectFilter name="room" allLabel={report === "room" ? "Select a room…" : "All rooms"} options={rooms.map((r) => ({ value: r.id, label: `Room ${r.room_number}` }))} />
         {["occupancy", "arrivals", "departures", "cleaning"].includes(report) && <SelectFilter name="group" allLabel="Daily" options={[{ value: "month", label: "Monthly" }]} />}
