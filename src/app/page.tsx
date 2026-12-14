@@ -18,7 +18,7 @@ const FEATURES = [
 ];
 
 async function getPricing() {
-  const fallback = { currency: "MVR", monthly: 99, annual: 990, trialDays: 14 };
+  const fallback = { currency: "MVR", monthly: 99, annual: 990, trialDays: 7 };
   try {
     const supabase = await createClient();
     const { data } = await supabase.rpc("public_pricing");
