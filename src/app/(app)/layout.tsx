@@ -11,9 +11,10 @@ export default async function AppLayout({ children }: { children: React.ReactNod
   // Staff accounts use the separate staff app and never see owner modules.
   if (profile.account_type === "staff") redirect("/staff");
   const supabase = await createClient();
-  // Time-based reminders (throttled in the database to once every 10 minutes).
-  await supabase.rpc("generate_notifications", { p_force: false });
-  const [sub, unreadRes, recentRes, reqRes] = await Promise.all([
+  // Time-based reminders (throttled in the database to once every 10 minutes) run
+  // alongside the page data instead of before it.
+  const [, sub, unreadRes, recentRes, reqRes] = await Promise.all([
+    supabase.rpc("generate_notifications", { p_force: false }),
     getSubscription(),
     supabase.from("notifications").select("id", { count: "exact", head: true }).is("read_at", null),
     supabase.from("notifications").select("*").order("created_at", { ascending: false }).limit(8),
