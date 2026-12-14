@@ -15,6 +15,8 @@ export async function proxy(request: NextRequest) {
     const target = new URL(request.nextUrl.pathname + request.nextUrl.search, site);
     return NextResponse.redirect(target, 308);
   }
+  // Server-to-server API for OceanX Admin: no cookies, checked by its own key.
+  if (request.nextUrl.pathname.startsWith("/api/platform/")) return NextResponse.next();
   return updateSession(request);
 }
 

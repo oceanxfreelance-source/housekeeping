@@ -98,6 +98,7 @@ Open <http://localhost:3000>.
 | `NEXT_PUBLIC_SITE_URL` | app | Public URL used in email links (no trailing slash) |
 | `SUPABASE_SERVICE_ROLE_KEY` | server only (optional) | Set automatically by the Vercel Supabase integration. When present, sign-up creates accounts already confirmed (no confirmation email), and the server can grant admin to `OCEANX_ADMIN_EMAILS`. Used only in `src/lib/supabase/admin.ts` (`server-only`). **Never** prefix it with `NEXT_PUBLIC_` |
 | `OCEANX_ADMIN_EMAILS` | server only (optional) | Comma-separated emails that are made OceanX admins when they sign in. Needs `SUPABASE_SERVICE_ROLE_KEY` |
+| `OCEANX_PLATFORM_KEY` | server only (optional) | Shared secret (32+ characters) that lets OceanX Admin (admin.oceanx.app → Super Admin → OceanX Housekeeping) manage customers, payments and the plan through `/api/platform/*`. The same value is set as `HOUSEKEEPING_PLATFORM_KEY` in OceanX Admin. Unset = the API answers 404 |
 
 ## 3. Deploy to Vercel
 

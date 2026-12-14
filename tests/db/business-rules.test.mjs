@@ -296,3 +296,16 @@ test("payment submission and admin verification", async () => {
   const [s3] = ok(await A.client.rpc("my_subscription"));
   assert.equal(s3.effective_status, "active");
 });
+
+test("OceanX Admin (service role) can use admin functions; customers and visitors cannot", async () => {
+  const ov = ok(await service.rpc("admin_overview"));
+  assert.ok(typeof ov.total_users === "number");
+  const list = ok(await service.rpc("admin_list_users", { p_search: A.email }));
+  assert.equal(list.length, 1);
+  ok(await service.rpc("admin_extend_subscription", { p_user_id: A.id, p_days: 1, p_notes: "[OceanX Admin: test]" }));
+  const anon = createClient(url, anonKey, { auth: { persistSession: false } });
+  const { error } = await anon.rpc("admin_overview");
+  assert.ok(error, "visitor must be refused");
+  const { error: e2 } = await A.client.rpc("admin_list_users", {});
+  assert.ok(e2, "customer must be refused");
+});
