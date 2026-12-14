@@ -44,6 +44,11 @@ try {
     }
   }
   console.log(`[migrate] database up to date (${files.length} migrations).`);
+
+  // Housekeeping: remove throwaway accounts created by deployment checks. The
+  // reserved ".invalid" top-level domain can never belong to a real customer.
+  const { rowCount } = await client.query("delete from auth.users where email like '%@deploycheck.invalid'");
+  if (rowCount) console.log(`[migrate] removed ${rowCount} deployment-check account(s).`);
 } finally {
   await client.query("select pg_advisory_unlock(4815162342)").catch(() => {});
   await client.end();
