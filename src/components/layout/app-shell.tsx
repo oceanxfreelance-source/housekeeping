@@ -9,6 +9,7 @@ import { signOut } from "@/lib/actions/auth";
 import { NAV_ADMIN, NAV_MAIN, NAV_MOBILE_TABS, NAV_SECONDARY } from "./nav-items";
 import { GlobalSearch } from "./global-search";
 import { NotificationBell } from "./notification-bell";
+import { InstallAppButton } from "./pwa";
 import type { Notification } from "@/lib/types";
 
 type ShellProps = {
@@ -59,6 +60,7 @@ function SidebarContent({ user, onNavigate }: { user: ShellProps["user"]; onNavi
           <NavLink key={i.href} {...i} onNavigate={onNavigate} />
         ))}
         {user.isAdmin && <NavLink {...NAV_ADMIN} onNavigate={onNavigate} />}
+        <InstallAppButton className="mt-1 flex w-full items-center gap-3 rounded-xl px-3 py-2 text-[14px] font-medium text-ocean-300 transition hover:bg-white/5 hover:text-white" />
       </nav>
       <div className="border-t border-white/10 p-3">
         <div className="flex items-center gap-3 rounded-xl px-2 py-2">

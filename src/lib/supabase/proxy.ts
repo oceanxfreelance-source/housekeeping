@@ -1,7 +1,7 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 
-const PUBLIC_PREFIXES = ["/login", "/register", "/forgot-password", "/auth", "/pricing"];
+const PUBLIC_PREFIXES = ["/manifest.webmanifest", "/sw.js", "/offline.html", "/icons", "/login", "/register", "/forgot-password", "/auth", "/pricing"];
 
 /** Refreshes the Supabase session cookie and guards private routes. */
 export async function updateSession(request: NextRequest) {

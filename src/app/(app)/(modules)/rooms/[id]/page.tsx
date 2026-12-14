@@ -153,7 +153,7 @@ export default async function RoomPage({ params, searchParams }: { params: Promi
               <CardHeader title="Room information" />
               <CardBody>
                 <DescriptionList className="sm:grid-cols-1" items={[
-                  { label: "Status", value: <span className="flex flex-col gap-1"><RoomStatusBadge status={room.status} /><span className="text-xs text-navy-500">{ROOM_STATUS[room.status].description}</span></span> },
+                  { label: "Status", value: <span className="flex flex-col items-start gap-1"><RoomStatusBadge status={room.status} /><span className="text-xs text-navy-500">{ROOM_STATUS[room.status].description}</span></span> },
                   { label: "Housekeeping updated", value: formatDateTime(room.housekeeping_updated_at, tz) },
                   { label: "Description", value: room.description },
                   { label: "Special notes", value: room.notes && <span className="whitespace-pre-line">{room.notes}</span> },
