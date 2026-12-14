@@ -103,6 +103,8 @@ Open <http://localhost:3000>.
 
 **Easiest:** in the Vercel project, open **Storage → Create Database → Supabase** and connect it to the project. Vercel then sets the Supabase variables automatically. `npm run build` runs `scripts/migrate.mjs` first, which applies any new files in `supabase/migrations/` to the connected database using `POSTGRES_URL_NON_POOLING`. Each file runs once and is tracked in `oceanx_meta.migrations`. Without that variable, the build skips migrations.
 
+**Region and domain.** `vercel.json` pins server functions to `sin1` (Singapore), the same region as the Supabase database. Every page makes several database calls, so keeping them in one region matters most for speed. If your database is elsewhere, change `regions` to match it. The live app runs at `https://housekeeping.oceanx.app` (`NEXT_PUBLIC_SITE_URL`). The old `oceanx-housekeeping.vercel.app` address redirects there (see `src/proxy.ts`).
+
 **Manual setup:**
 
 
