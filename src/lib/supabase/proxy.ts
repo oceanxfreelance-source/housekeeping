@@ -33,7 +33,7 @@ export async function updateSession(request: NextRequest) {
   // Do not run code between createServerClient and getUser().
   const {
     data: { user },
-  } = await supabase.auth.getUser();
+  } = await (async () => { const t = performance.now(); const r = await supabase.auth.getUser(); console.log(`[timing] proxy getUser=${Math.round(performance.now() - t)}ms`); return r; })();
 
   const path = request.nextUrl.pathname;
   const isPublic = path === "/" || PUBLIC_PREFIXES.some((p) => path === p || path.startsWith(`${p}/`));
