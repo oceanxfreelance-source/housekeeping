@@ -12,6 +12,7 @@ export type TaskType =
   | "audit"
   | "show"
   | "vacant"
+  | "shutdown"
   | "other";
 export type SkipReason = "refused" | "dnd";
 export type RoomDesignation = "standby" | "show" | "audit";

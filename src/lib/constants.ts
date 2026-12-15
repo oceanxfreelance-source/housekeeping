@@ -44,15 +44,16 @@ export const TASK_PRIORITY: Record<TaskPriority, { label: string; tone: Tone }> 
 };
 
 export const TASK_TYPE: Record<TaskType, string> = {
-  checkout: "Check-out clean (Departure)",
+  checkout: "Departure",
   back_to_back: "Back to back (BTB)",
-  stayover: "Stay-over service (Occupied)",
-  pre_arrival: "Pre-arrival prep (Arrival)",
+  stayover: "Occupied",
+  pre_arrival: "Arrival",
   deep_clean: "Deep clean",
   standby: "Standby (STB)",
   audit: "Audit villa",
   show: "Show villa",
   vacant: "Vacant",
+  shutdown: "Shutdown",
   other: "Other",
 };
 

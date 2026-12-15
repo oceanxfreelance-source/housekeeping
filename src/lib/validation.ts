@@ -83,7 +83,7 @@ export const staySchema = z
 export const taskSchema = z.object({
   room_id: uuid("room"),
   stay_id: z.string().optional().transform((v) => (v ? v : null)).pipe(z.uuid().nullable()),
-  task_type: z.enum(["checkout", "back_to_back", "stayover", "pre_arrival", "deep_clean", "standby", "audit", "show", "vacant", "other"]),
+  task_type: z.enum(["checkout", "back_to_back", "stayover", "pre_arrival", "deep_clean", "standby", "audit", "show", "vacant", "shutdown", "other"]),
   scheduled_date: date("Cleaning date"),
   assigned_to: optionalText(120),
   assigned_user_id: z.string().optional().transform((v) => (v ? v : null)).pipe(z.uuid().nullable()),
