@@ -36,9 +36,9 @@ function DecisionButtons({ kind, id }: { kind: "leave" | "boat"; id: string }) {
 }
 
 function boatTimes(b: BoatPass) {
-  const out = `${formatDate(b.travel_date, { weekday: "short", day: "numeric", month: "short" })}${b.depart_time ? ` ${hhmm(b.depart_time)}` : ""}`;
+  const out = `${formatDate(b.travel_date, { weekday: "short", day: "numeric", month: "short", year: undefined })}${b.depart_time ? ` ${hhmm(b.depart_time)}` : ""}`;
   const back = b.return_date && b.return_date !== b.travel_date
-    ? `${formatDate(b.return_date, { weekday: "short", day: "numeric", month: "short" })}${b.return_time ? ` ${hhmm(b.return_time)}` : ""}`
+    ? `${formatDate(b.return_date, { weekday: "short", day: "numeric", month: "short", year: undefined })}${b.return_time ? ` ${hhmm(b.return_time)}` : ""}`
     : b.return_time ? `same day ${hhmm(b.return_time)}` : "same day";
   return `${out} → ${back}`;
 }
@@ -129,7 +129,7 @@ export default async function TeamModulePage({ searchParams }: { searchParams: P
               <ButtonLink href={`/team?week=${addDays(week, -7)}`} variant="secondary" size="icon" aria-label="Previous week" scroll={false}><ChevronLeft /></ButtonLink>
               <ButtonLink href={`/team?week=${addDays(week, 7)}`} variant="secondary" size="icon" aria-label="Next week" scroll={false}><ChevronRight /></ButtonLink>
               <p className="ml-2 text-sm font-semibold text-navy-900">
-                {formatDate(days[0], { day: "numeric", month: "short" })} – {formatDate(days[6], { day: "numeric", month: "short", year: "numeric" })}
+                {formatDate(days[0], { day: "numeric", month: "short", year: undefined })} – {formatDate(days[6], { day: "numeric", month: "short", year: "numeric" })}
               </p>
               {week !== weekStart(today) && <Link href="/team" scroll={false} className="ml-2 text-sm font-medium text-ocean-700 hover:underline">This week</Link>}
             </div>
@@ -145,7 +145,7 @@ export default async function TeamModulePage({ searchParams }: { searchParams: P
           </p>
           {todayShifts.length > 0 && (
             <Card className="mt-6">
-              <CardHeader title="Today's roster" description={formatDate(today, { weekday: "long", day: "numeric", month: "long" })} />
+              <CardHeader title="Today's roster" description={formatDate(today, { weekday: "long", day: "numeric", month: "long", year: undefined })} />
               <ul className="divide-y divide-navy-50">
                 {todayShifts.sort((a, b) => (a.start_time ?? "").localeCompare(b.start_time ?? "")).map((s) => (
                   <li key={s.id} className="flex flex-wrap items-center justify-between gap-2 px-5 py-3 text-sm">
@@ -172,7 +172,7 @@ export default async function TeamModulePage({ searchParams }: { searchParams: P
                   <li key={l.id} className="flex flex-col gap-3 px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
                     <div>
                       <p className="font-medium text-navy-900">{name.get(l.member_id)} <Badge tone={LEAVE_TYPE[l.leave_type].tone}>{LEAVE_TYPE[l.leave_type].label}</Badge></p>
-                      <p className="text-sm text-navy-600">{formatDate(l.start_date, { weekday: "short", day: "numeric", month: "short" })} – {formatDate(l.end_date, { weekday: "short", day: "numeric", month: "short" })} · {l.days} day{l.days === 1 ? "" : "s"}</p>
+                      <p className="text-sm text-navy-600">{formatDate(l.start_date, { weekday: "short", day: "numeric", month: "short", year: undefined })} – {formatDate(l.end_date, { weekday: "short", day: "numeric", month: "short", year: undefined })} · {l.days} day{l.days === 1 ? "" : "s"}</p>
                       {l.reason && <p className="text-sm text-navy-500">“{l.reason}”</p>}
                     </div>
                     <DecisionButtons kind="leave" id={l.id} />
@@ -222,7 +222,7 @@ export default async function TeamModulePage({ searchParams }: { searchParams: P
                     <tr key={l.id}>
                       <Td className="font-medium text-navy-900">{name.get(l.member_id)}</Td>
                       <Td>{LEAVE_TYPE[l.leave_type].label}</Td>
-                      <Td>{formatDate(l.start_date, { day: "numeric", month: "short" })} – {formatDate(l.end_date, { day: "numeric", month: "short", year: "numeric" })}</Td>
+                      <Td>{formatDate(l.start_date, { day: "numeric", month: "short", year: undefined })} – {formatDate(l.end_date, { day: "numeric", month: "short", year: "numeric" })}</Td>
                       <Td>{l.days}</Td>
                       <Td><StatusBadge status={l.status} />{l.decision_note && <p className="mt-1 text-xs text-navy-500">{l.decision_note}</p>}</Td>
                       <Td className="text-right">

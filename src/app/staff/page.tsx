@@ -58,7 +58,7 @@ export default async function StaffPage({ searchParams }: { searchParams: Promis
           <Link key={key} href={`/staff?tab=${key}`} scroll={false}
             className={cn("relative flex items-center justify-center gap-1.5 rounded-xl py-2.5 text-sm font-semibold transition",
               tab === key ? "bg-navy-900 text-white shadow" : "bg-white text-navy-600 ring-1 ring-navy-100")}>
-            <Icon className="size-4" />{label}
+            <Icon className="hidden size-4 min-[420px]:block" />{label}
             {count != null && <span className={cn("rounded-full px-1.5 text-xs tabular-nums", tab === key ? "bg-white/20" : alert ? "bg-rose-500 text-white" : "bg-navy-100")}>{count}</span>}
           </Link>
         ))}

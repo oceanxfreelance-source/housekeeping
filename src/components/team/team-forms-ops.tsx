@@ -156,8 +156,8 @@ export function RosterGrid({
               <th className="sticky left-0 z-10 w-40 bg-white px-4 py-3 font-medium">Team member</th>
               {days.map((d) => (
                 <th key={d} className={cn("px-2 py-3 text-center font-medium", d === today && "text-ocean-700")}>
-                  <div>{formatDate(d, { weekday: "short" })}</div>
-                  <div className={cn("text-base font-semibold text-navy-900", d === today && "text-ocean-700")}>{formatDate(d, { day: "numeric" })}</div>
+                  <div>{formatDate(d, { weekday: "short", day: undefined, month: undefined, year: undefined })}</div>
+                  <div className={cn("text-base font-semibold text-navy-900", d === today && "text-ocean-700")}>{formatDate(d, { day: "numeric", month: undefined, year: undefined })}</div>
                 </th>
               ))}
             </tr>
@@ -203,7 +203,7 @@ export function RosterGrid({
         </table>
       </div>
       <Dialog open={!!cell} onClose={() => setCell(null)} size="sm"
-        title={cell ? `${cell.member.display_name} · ${formatDate(cell.date, { weekday: "long", day: "numeric", month: "short" })}` : ""}
+        title={cell ? `${cell.member.display_name} · ${formatDate(cell.date, { weekday: "long", day: "numeric", month: "short", year: undefined })}` : ""}
         description={cell && leaveOn(cell.member.id, cell.date) ? "On approved leave this day." : undefined}>
         {cell && <ShiftForm key={`${cell.member.id}|${cell.date}`} cell={cell} onDone={() => setCell(null)} />}
       </Dialog>

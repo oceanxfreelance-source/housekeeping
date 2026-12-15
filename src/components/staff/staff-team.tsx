@@ -35,7 +35,7 @@ function RequestForm({ action, children, submit }: { action: (s: ActionState, fd
   );
 }
 
-const day = (d: string) => formatDate(d, { weekday: "short", day: "numeric", month: "short" });
+const day = (d: string) => formatDate(d, { weekday: "short", day: "numeric", month: "short", year: undefined });
 
 export function StaffTeamView({ data }: { data: StaffTeam }) {
   const { today } = data;
@@ -63,7 +63,7 @@ export function StaffTeamView({ data }: { data: StaffTeam }) {
   return (
     <div className="space-y-5">
       <div className={cn("rounded-2xl p-4 ring-1", t.cls)}>
-        <p className="text-xs font-semibold tracking-wide uppercase opacity-70">Today · {formatDate(today, { weekday: "long", day: "numeric", month: "short" })}</p>
+        <p className="text-xs font-semibold tracking-wide uppercase opacity-70">Today · {formatDate(today, { weekday: "long", day: "numeric", month: "short", year: undefined })}</p>
         <p className="mt-1 text-2xl font-bold">{t.label}</p>
         {t.sub && <p className="text-sm opacity-80">{t.sub}</p>}
       </div>
