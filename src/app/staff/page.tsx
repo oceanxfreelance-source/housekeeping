@@ -5,6 +5,7 @@ import { AutoRefresh } from "@/components/ui/auto-refresh";
 import { BlockedNotice, RequestCard, RoomTile, TaskCard } from "@/components/staff/staff-cards";
 import type { StaffHome } from "@/components/staff/staff-types";
 import { StaffTeamView, type StaffTeam } from "@/components/staff/staff-team";
+import { StaffFoundSection, type StaffFoundItem } from "@/components/staff/staff-found";
 import { STAFF_ROLE } from "@/lib/constants";
 import { cn } from "@/lib/utils";
 
@@ -40,7 +41,9 @@ export default async function StaffPage({ searchParams }: { searchParams: Promis
     { key: "rooms", label: "Rooms", icon: BedDouble, count: rooms.length },
     { key: "me", label: "Me", icon: CalendarRange, count: undefined as number | undefined },
   ];
-  const team = tab === "me" ? ((await supabase.rpc("staff_team")).data as StaffTeam | null) : null;
+  const [teamRes, foundRes] = tab === "me" ? await Promise.all([supabase.rpc("staff_team"), supabase.rpc("staff_found_items")]) : [null, null];
+  const team = (teamRes?.data as StaffTeam | null) ?? null;
+  const found = (foundRes?.data as StaffFoundItem[] | null) ?? [];
 
   return (
     <>
@@ -86,6 +89,7 @@ export default async function StaffPage({ searchParams }: { searchParams: Promis
         )
       )}
       {tab === "me" && (team ? <StaffTeamView data={team} /> : <Empty text="Your roster could not be loaded. Pull down to refresh." />)}
+      {tab === "me" && <StaffFoundSection rooms={rooms.map((r) => ({ id: r.id, room_number: multi ? `${r.room_number} · ${r.property_name}` : r.room_number }))} items={found} />}
     </>
   );
 }

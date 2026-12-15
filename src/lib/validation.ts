@@ -168,3 +168,41 @@ export const ownerBoatPassSchema = boatPassSchema.and(z.object({ member_id: uuid
 export const memberScheduleSchema = z.object({
   annual_leave_days: z.coerce.number({ error: "Enter a number" }).int().min(0, "At least 0").max(366),
 });
+
+// ---------------------------------------------------------------------------
+// Lost & found
+// ---------------------------------------------------------------------------
+const lfCategory = z.enum(["electronics", "jewellery", "money", "documents", "clothing", "bags", "toiletries", "toys", "other"]);
+const optionalUuid = z.string().optional().transform((v) => (v ? v : null)).pipe(z.uuid().nullable());
+
+export const foundItemSchema = z.object({
+  property_id: optionalUuid,
+  room_id: optionalUuid,
+  description: requiredText("Description", 300),
+  category: lfCategory.default("other"),
+  found_location: optionalText(120),
+  found_at: z.string().optional().transform((v) => (v ? v : null)).pipe(z.string().regex(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}/).nullable()),
+  found_by_name: optionalText(80),
+  guest_name: optionalText(120),
+  guest_contact: optionalText(160),
+  storage_location: optionalText(120),
+  valuable: checkbox,
+  hold_until: z.string().optional().transform((v) => (v ? v : null)).pipe(z.string().regex(/^\d{4}-\d{2}-\d{2}$/).nullable()),
+  notes: optionalText(1000),
+});
+
+export const staffFoundItemSchema = z.object({
+  room_id: optionalUuid,
+  description: requiredText("Description", 300),
+  category: lfCategory.default("other"),
+  found_location: optionalText(120),
+  storage_location: optionalText(120),
+  valuable: checkbox,
+  notes: optionalText(1000),
+});
+
+export const returnItemSchema = z.object({
+  returned_to: requiredText("Returned to", 120),
+  return_method: z.enum(["in_person", "courier", "handed_to_staff", "other"]),
+  notes: optionalText(1000),
+});

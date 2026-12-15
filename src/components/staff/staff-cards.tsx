@@ -16,6 +16,7 @@ import { SkipToggle, SwipeSkip } from "@/components/housekeeping/swipe-skip";
 import { formatDuration, timeAgo } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import type { StaffRequest, StaffRoom, StaffTask } from "./staff-types";
+import { LogFoundButton } from "./staff-found";
 
 function CompleteForm({ taskId }: { taskId: string }) {
   const close = useCloseDialog();
@@ -156,6 +157,7 @@ function RoomSheet({ room }: { room: StaffRoom }) {
           <SprayCan />{room.make_up_requested ? "Clear Make Up" : "Make Up Room"}
         </ActionButton>
       </div>
+      <LogFoundButton rooms={[{ id: room.id, room_number: room.room_number }]} roomId={room.id} />
       <div className="border-t border-navy-100 pt-4">
         <p className="mb-3 flex items-center gap-2 text-sm font-semibold text-navy-900"><Wrench className="size-4 text-orange-600" />Report a problem</p>
         <IssueForm roomId={room.id} />
