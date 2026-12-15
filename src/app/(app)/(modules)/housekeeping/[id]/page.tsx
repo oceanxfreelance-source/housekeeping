@@ -1,7 +1,12 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { Pencil, Trash2 } from "lucide-react";
+import { ClipboardCheck, Pencil, Trash2, Wrench } from "lucide-react";
+import { DialogButton } from "@/components/ui/dialog-button";
+import { FixForm, InspectForm } from "@/components/inspections/inspection-forms";
+import { InspectionBadge, InspectionEntry } from "@/components/inspections/inspection-view";
+import { signInspectionPhotos } from "@/lib/inspection-photos";
+import type { TaskInspection } from "@/lib/inspections";
 import { createClient } from "@/lib/supabase/server";
 import { PageHeader, DescriptionList } from "@/components/ui/misc";
 import { ButtonLink } from "@/components/ui/button";
@@ -31,6 +36,10 @@ export default async function TaskPage({ params }: { params: Promise<{ id: strin
   const t = data as unknown as TaskRow;
   const { data: activity } = await supabase.from("activity_log").select("*").eq("entity_type", "task").eq("entity_id", id).order("created_at", { ascending: false });
   const tz = t.property.timezone;
+  const { data: inspData } = await supabase.from("task_inspections").select("*").eq("task_id", id).order("created_at", { ascending: false });
+  const inspections = (inspData as TaskInspection[]) ?? [];
+  const latest = inspections[0];
+  const urls = await signInspectionPhotos(supabase, inspections.flatMap((i) => [...i.photo_paths, i.fix_photo_path]));
 
   return (
     <>
@@ -86,6 +95,36 @@ export default async function TaskPage({ params }: { params: Promise<{ id: strin
               ]} />
             </CardBody>
           </Card>
+          {t.status === "completed" && (
+            <Card>
+              <CardHeader title={<span className="flex items-center gap-2">Inspection<InspectionBadge status={latest?.status} /></span>}
+                action={
+                  <div className="flex flex-wrap gap-2">
+                    {latest?.status === "needs_fix" && (
+                      <DialogButton title={`Room ${t.room.room_number} fixed`} description="Close the follow-up if the fix is done." size="sm"
+                        label={<><Wrench />Mark fixed</>} variant="secondary" buttonSize="sm">
+                        <FixForm id={latest.id} taskId={id} />
+                      </DialogButton>
+                    )}
+                    <DialogButton title={`Inspect room ${t.room.room_number}`} description="Pass it, or send it back to the attendant with photos." size="sm"
+                      label={<><ClipboardCheck />{latest ? "Inspect again" : "Inspect room"}</>} variant={latest?.status === "passed" ? "secondary" : "primary"} buttonSize="sm">
+                      <InspectForm taskId={id} roomNumber={t.room.room_number} attendant={t.assigned_user_id ? t.assigned_to : null} />
+                    </DialogButton>
+                  </div>
+                } />
+              <CardBody>
+                {inspections.length === 0 ? (
+                  <p className="text-sm text-navy-500">Not inspected yet. A supervisor can inspect from the staff app, or you can do it here. If something needs fixing, the room attendant gets your notes and photos on their phone.</p>
+                ) : (
+                  <ol className="space-y-4">
+                    {inspections.map((i) => (
+                      <li key={i.id} className="border-b border-navy-50 pb-4 last:border-0 last:pb-0"><InspectionEntry i={i} urls={urls} /></li>
+                    ))}
+                  </ol>
+                )}
+              </CardBody>
+            </Card>
+          )}
           <Card>
             <CardHeader title="Cleaning notes" />
             <CardBody>

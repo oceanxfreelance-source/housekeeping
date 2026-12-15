@@ -16,6 +16,8 @@ import { OwnerSwipeCard } from "@/components/housekeeping/owner-swipe-card";
 import { SkipToggle } from "@/components/housekeeping/swipe-skip";
 import { TASK_SELECT, type TaskRow } from "@/lib/queries";
 import { TASK_TYPE } from "@/lib/constants";
+import { InspectionBadge } from "@/components/inspections/inspection-view";
+import type { InspectionStatus } from "@/lib/inspections";
 import { formatDuration, formatTime, relativeDay, todayIn } from "@/lib/format";
 import { isUuid, searchTerm } from "@/lib/utils";
 
@@ -49,7 +51,20 @@ export default async function HousekeepingPage({ searchParams }: { searchParams:
   q = status === "completed" ? q.order("completed_at", { ascending: false }) : q.order("scheduled_date", { ascending: status === "open" || status === "pending" }).order("priority", { ascending: false });
   const { data } = await q;
   const tasks = (data as unknown as TaskRow[]) ?? [];
-  const { data: roomsData } = await supabase.from("rooms").select("id,room_number").order("room_number");
+  const doneIds = tasks.filter((t) => t.status === "completed").map((t) => t.id);
+  const roomIds = [...new Set(tasks.map((t) => t.room_id))];
+  const [{ data: roomsData }, { data: inspData }, { data: guestData }] = await Promise.all([
+    supabase.from("rooms").select("id,room_number").order("room_number"),
+    doneIds.length ? supabase.from("task_inspections").select("task_id,status,created_at").in("task_id", doneIds).order("created_at", { ascending: false }) : Promise.resolve({ data: [] }),
+    roomIds.length ? supabase.from("room_overview").select("id,current_guest_name,next_guest_name,next_arrival_date,local_today").in("id", roomIds) : Promise.resolve({ data: [] }),
+  ]);
+  const inspection = new Map<string, InspectionStatus>();
+  for (const i of (inspData as { task_id: string; status: InspectionStatus }[]) ?? []) if (!inspection.has(i.task_id)) inspection.set(i.task_id, i.status);
+  type G = { id: string; current_guest_name: string | null; next_guest_name: string | null; next_arrival_date: string | null; local_today: string };
+  const guest = new Map(((guestData as G[]) ?? []).map((g) => [g.id, {
+    current: g.current_guest_name,
+    arriving: g.next_arrival_date && g.next_arrival_date <= g.local_today ? g.next_guest_name : null,
+  }]));
   const href = (k: string) => `/housekeeping?${new URLSearchParams(Object.entries({ ...sp, status: k }).filter(([, x]) => x) as [string, string][])}`;
   const multi = props.length > 1;
 
@@ -80,9 +95,10 @@ export default async function HousekeepingPage({ searchParams }: { searchParams:
                   <Link href={`/housekeeping/${t.id}`} className="min-w-0 hover:opacity-80">
                     <p className="text-lg font-semibold text-navy-950">Room {t.room.room_number}</p>
                     {(t.status === "pending" || t.status === "in_progress") && <RoomFlags className="mt-1" dnd={t.room.dnd} makeUp={t.room.make_up_requested} vip={t.stay?.guest?.vip} />}
-                    <p className="truncate text-xs text-navy-500">{TASK_TYPE[t.task_type]}{multi ? ` · ${t.property.name}` : ""}{t.stay?.guest ? ` · ${t.stay.guest.full_name}` : ""}</p>
+                    <p className="truncate text-xs text-navy-500">{TASK_TYPE[t.task_type]}{multi ? ` · ${t.property.name}` : ""}</p>
+                    <GuestNames stay={t.stay?.guest?.full_name} live={t.status === "completed" || t.status === "cancelled" ? undefined : guest.get(t.room_id)} />
                   </Link>
-                  <div className="flex shrink-0 flex-wrap justify-end gap-1.5"><PriorityBadge priority={t.priority} /><TaskStatusBadge status={t.status} skipReason={t.skip_reason} /></div>
+                  <div className="flex shrink-0 flex-wrap justify-end gap-1.5"><PriorityBadge priority={t.priority} /><TaskStatusBadge status={t.status} skipReason={t.skip_reason} />{t.status === "completed" && <InspectionBadge status={inspection.get(t.id)} />}</div>
                 </div>
                 <div className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-xs text-navy-600">
                   <span className={overdue ? "font-semibold text-rose-600" : undefined}>{relativeDay(t.scheduled_date, td)}{overdue && " · overdue"}</span>
@@ -108,5 +124,19 @@ export default async function HousekeepingPage({ searchParams }: { searchParams:
         </div>
       )}
     </>
+  );
+}
+
+/** Guest names on a cleaning card: who is in the room now and who arrives today. */
+function GuestNames({ stay, live }: { stay?: string | null; live?: { current: string | null; arriving: string | null } }) {
+  const current = live?.current ?? stay;
+  const arriving = live?.arriving && live.arriving !== current ? live.arriving : null;
+  if (!current && !arriving) return null;
+  return (
+    <p className="truncate text-xs text-navy-700">
+      {current && <>👤 {current}</>}
+      {current && arriving && " · "}
+      {arriving && <span className="text-emerald-700">→ Arriving: {arriving}</span>}
+    </p>
   );
 }

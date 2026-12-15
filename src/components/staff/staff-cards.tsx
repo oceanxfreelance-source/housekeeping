@@ -1,5 +1,5 @@
 "use client";
-import { Check, CirclePlay, Hand, MoonStar, RotateCcw, SprayCan, TriangleAlert, Wrench } from "lucide-react";
+import { ArrowRight, Check, CirclePlay, Hand, MoonStar, RotateCcw, SprayCan, TriangleAlert, User, Wrench } from "lucide-react";
 import { ActionButton } from "@/components/ui/action-button";
 import { ActionForm, FormActions, FormField, SubmitButton } from "@/components/ui/action-form";
 import { Button } from "@/components/ui/button";
@@ -17,6 +17,18 @@ import { formatDuration, timeAgo } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import type { StaffRequest, StaffRoom, StaffTask } from "./staff-types";
 import { LogFoundButton } from "./staff-found";
+import { InspectionBadge } from "@/components/inspections/inspection-view";
+
+/** Guest names only: no contact details are sent to staff. */
+export function GuestLine({ name, arriving, className }: { name?: string | null; arriving?: string | null; className?: string }) {
+  if (!name && !arriving) return null;
+  return (
+    <div className={cn("space-y-0.5 text-sm", className)}>
+      {name && <p className="flex min-w-0 items-center gap-1.5 text-navy-700"><User className="size-3.5 shrink-0 text-navy-400" /><span className="truncate">{name}</span></p>}
+      {arriving && <p className="flex min-w-0 items-center gap-1.5 text-emerald-700"><ArrowRight className="size-3.5 shrink-0" /><span className="truncate">Arriving: {arriving}</span></p>}
+    </div>
+  );
+}
 
 function CompleteForm({ taskId }: { taskId: string }) {
   const close = useCloseDialog();
@@ -44,6 +56,7 @@ export function TaskCard({ task }: { task: StaffTask }) {
         <div className="min-w-0">
           <p className="text-2xl leading-none font-bold text-navy-950">{task.room_number}</p>
           <p className="mt-1 text-sm text-navy-600">{TASK_TYPE[task.task_type]}</p>
+          <GuestLine className="mt-1" name={task.guest_name} arriving={task.arriving_guest_name} />
         </div>
         <div className="flex flex-col items-end gap-1">
           {task.priority !== "normal" && <PriorityBadge priority={task.priority} />}
@@ -57,7 +70,12 @@ export function TaskCard({ task }: { task: StaffTask }) {
           <span className="size-2 animate-pulse rounded-full bg-sky-500" />Cleaning · <LiveTimer since={task.started_at} className="tabular-nums" />
         </p>
       )}
-      {task.status === "completed" && <p className="mt-3 text-sm font-medium text-emerald-700">✓ Done{task.duration_seconds != null ? ` in ${formatDuration(task.duration_seconds)}` : ""}</p>}
+      {task.status === "completed" && (
+        <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
+          <p className="text-sm font-medium text-emerald-700">✓ Done{task.duration_seconds != null ? ` in ${formatDuration(task.duration_seconds)}` : ""}</p>
+          <InspectionBadge status={task.inspection} />
+        </div>
+      )}
       {skipped && task.skip_reason && (
         <div className="mt-3 flex items-center justify-between gap-2">
           <Badge tone={SKIP_REASON[task.skip_reason].tone} dot>{SKIP_REASON[task.skip_reason].label} · {SKIP_REASON[task.skip_reason].description}</Badge>
@@ -149,6 +167,7 @@ function RoomSheet({ room }: { room: StaffRoom }) {
         <RoomStatusBadge status={room.status} />
         <RoomFlags vip={room.vip} requests={room.open_requests} />
       </div>
+      <GuestLine name={room.guest_name} arriving={room.arriving_guest_name} />
       <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
         <ActionButton size="lg" variant={room.dnd ? "primary" : "secondary"} className="w-full" action={staffSetFlag.bind(null, room.id, "dnd", !room.dnd)}>
           <MoonStar />{room.dnd ? "Turn off DND" : "Do Not Disturb"}
@@ -180,6 +199,9 @@ export function RoomTile({ room }: { room: StaffRoom }) {
             {room.dnd && <DndChip />}
           </span>
           <RoomStatusBadge status={room.status} />
+          {(room.guest_name || room.arriving_guest_name) && (
+            <span className="block w-full truncate text-xs font-normal text-navy-600">{room.guest_name ?? `→ ${room.arriving_guest_name}`}</span>
+          )}
           <RoomFlags makeUp={room.make_up_requested} vip={room.vip} requests={room.open_requests} />
         </>
       }
