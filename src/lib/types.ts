@@ -296,6 +296,8 @@ export interface TeamMember {
   role: StaffRole;
   phone: string | null;
   active: boolean;
+  off_days?: number[];
+  annual_leave_days?: number;
   created_at: string;
 }
 
@@ -319,4 +321,51 @@ export interface ServiceRequest {
   cancelled_at: string | null;
   response_seconds: number | null;
   completion_seconds: number | null;
+}
+
+export type TeamRequestStatus = "pending" | "approved" | "rejected" | "cancelled";
+export type LeaveType = "annual" | "sick" | "emergency" | "off_day" | "unpaid" | "other";
+export type ShiftType = "morning" | "afternoon" | "evening" | "night" | "split" | "off";
+
+export interface LeaveRequest {
+  id: string;
+  member_id: string;
+  leave_type: LeaveType;
+  start_date: string;
+  end_date: string;
+  days: number;
+  reason: string | null;
+  status: TeamRequestStatus;
+  requested_by: "owner" | "staff";
+  decision_note: string | null;
+  decided_at: string | null;
+  created_at: string;
+}
+
+export interface BoatPass {
+  id: string;
+  member_id: string;
+  pass_code: string;
+  travel_date: string;
+  depart_time: string | null;
+  return_date: string | null;
+  return_time: string | null;
+  destination: string;
+  reason: string | null;
+  status: TeamRequestStatus;
+  requested_by: "owner" | "staff";
+  decision_note: string | null;
+  decided_at: string | null;
+  created_at: string;
+}
+
+export interface RosterShift {
+  id: string;
+  member_id: string;
+  shift_date: string;
+  shift: ShiftType;
+  start_time: string | null;
+  end_time: string | null;
+  area: string | null;
+  notes: string | null;
 }

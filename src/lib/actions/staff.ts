@@ -4,6 +4,7 @@ import { z } from "zod";
 import { dbError, formObject, zodErrors } from "@/lib/actions/helpers";
 import { getUser } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
+import { boatPassSchema, leaveSchema } from "@/lib/validation";
 import type { ActionState } from "@/lib/types";
 
 /**
@@ -62,4 +63,26 @@ export async function staffReportIssue(roomId: string, _: ActionState, fd: FormD
   }).safeParse(formObject(fd));
   if (!parsed.success) return zodErrors(parsed.error);
   return call("staff_report_issue", { p_room_id: roomId, p_title: parsed.data.title, p_details: parsed.data.details || null }, "Issue reported to your manager");
+}
+
+export async function staffRequestLeave(_: ActionState, fd: FormData): Promise<ActionState> {
+  const parsed = leaveSchema.safeParse(formObject(fd));
+  if (!parsed.success) return zodErrors(parsed.error);
+  const d = parsed.data;
+  return call("staff_request_leave", { p_type: d.leave_type, p_start: d.start_date, p_end: d.end_date, p_reason: d.reason }, "Leave request sent to your manager");
+}
+
+export async function staffRequestBoatPass(_: ActionState, fd: FormData): Promise<ActionState> {
+  const parsed = boatPassSchema.safeParse(formObject(fd));
+  if (!parsed.success) return zodErrors(parsed.error);
+  const d = parsed.data;
+  return call("staff_request_boat_pass", {
+    p_travel_date: d.travel_date, p_depart_time: d.depart_time, p_return_date: d.return_date,
+    p_return_time: d.return_time, p_destination: d.destination, p_reason: d.reason,
+  }, "Boat pass request sent to your manager");
+}
+
+export async function staffCancelRequest(kind: "leave" | "boat", id: string): Promise<ActionState> {
+  if (kind !== "leave" && kind !== "boat") return { error: "Unknown request" };
+  return call("staff_cancel_request", { p_kind: kind, p_id: id }, "Request withdrawn");
 }

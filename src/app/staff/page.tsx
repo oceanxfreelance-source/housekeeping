@@ -1,9 +1,10 @@
 import Link from "next/link";
-import { BedDouble, BellRing, CheckCircle2, SprayCan } from "lucide-react";
+import { BedDouble, BellRing, CalendarRange, CheckCircle2, SprayCan } from "lucide-react";
 import { createClient } from "@/lib/supabase/server";
 import { AutoRefresh } from "@/components/ui/auto-refresh";
 import { BlockedNotice, RequestCard, RoomTile, TaskCard } from "@/components/staff/staff-cards";
 import type { StaffHome } from "@/components/staff/staff-types";
+import { StaffTeamView, type StaffTeam } from "@/components/staff/staff-team";
 import { STAFF_ROLE } from "@/lib/constants";
 import { cn } from "@/lib/utils";
 
@@ -30,14 +31,16 @@ export default async function StaffPage({ searchParams }: { searchParams: Promis
   const openTasks = tasks.filter((t) => t.status === "pending" || t.status === "in_progress");
   const openRequests = requests.filter((r) => r.status !== "completed");
   const doneToday = tasks.filter((t) => t.status === "completed").length + requests.length - openRequests.length;
-  const tab = rawTab === "requests" || rawTab === "rooms" ? rawTab : openRequests.some((r) => r.status === "new") && rawTab !== "tasks" ? "requests" : "tasks";
+  const tab = rawTab === "requests" || rawTab === "rooms" || rawTab === "me" ? rawTab : openRequests.some((r) => r.status === "new") && rawTab !== "tasks" ? "requests" : "tasks";
   const multi = new Set(rooms.map((r) => r.property_name)).size > 1;
 
   const tabs = [
     { key: "tasks", label: "Cleaning", icon: SprayCan, count: openTasks.length },
     { key: "requests", label: "Requests", icon: BellRing, count: openRequests.length, alert: openRequests.some((r) => r.status === "new") },
     { key: "rooms", label: "Rooms", icon: BedDouble, count: rooms.length },
+    { key: "me", label: "Me", icon: CalendarRange, count: undefined as number | undefined },
   ];
+  const team = tab === "me" ? ((await supabase.rpc("staff_team")).data as StaffTeam | null) : null;
 
   return (
     <>
@@ -50,13 +53,13 @@ export default async function StaffPage({ searchParams }: { searchParams: Promis
         <AutoRefresh seconds={15} />
       </div>
 
-      <nav className="sticky top-14 z-10 -mx-4 mb-4 grid grid-cols-3 gap-1 bg-navy-50/90 px-4 py-2 backdrop-blur">
+      <nav className="sticky top-14 z-10 -mx-4 mb-4 grid grid-cols-4 gap-1 bg-navy-50/90 px-4 py-2 backdrop-blur">
         {tabs.map(({ key, label, icon: Icon, count, alert }) => (
           <Link key={key} href={`/staff?tab=${key}`} scroll={false}
             className={cn("relative flex items-center justify-center gap-1.5 rounded-xl py-2.5 text-sm font-semibold transition",
               tab === key ? "bg-navy-900 text-white shadow" : "bg-white text-navy-600 ring-1 ring-navy-100")}>
             <Icon className="size-4" />{label}
-            <span className={cn("rounded-full px-1.5 text-xs tabular-nums", tab === key ? "bg-white/20" : alert ? "bg-rose-500 text-white" : "bg-navy-100")}>{count}</span>
+            {count != null && <span className={cn("rounded-full px-1.5 text-xs tabular-nums", tab === key ? "bg-white/20" : alert ? "bg-rose-500 text-white" : "bg-navy-100")}>{count}</span>}
           </Link>
         ))}
       </nav>
@@ -82,6 +85,7 @@ export default async function StaffPage({ searchParams }: { searchParams: Promis
           </div>
         )
       )}
+      {tab === "me" && (team ? <StaffTeamView data={team} /> : <Empty text="Your roster could not be loaded. Pull down to refresh." />)}
     </>
   );
 }

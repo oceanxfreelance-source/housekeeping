@@ -121,3 +121,50 @@ export const paymentSchema = z.object({
   paid_on: date("Payment date"),
   notes: optionalText(1000),
 });
+
+// ---------------------------------------------------------------------------
+// Team: roster, leave, boat passes
+// ---------------------------------------------------------------------------
+const time = z
+  .string()
+  .optional()
+  .transform((v) => (v ? v : null))
+  .pipe(z.string().regex(/^\d{2}:\d{2}(:\d{2})?$/, "Enter a time").nullable());
+
+export const shiftSchema = z.object({
+  member_id: uuid("team member"),
+  shift_date: date("Date"),
+  shift: z.enum(["morning", "afternoon", "evening", "night", "split", "off"]),
+  start_time: time,
+  end_time: time,
+  area: optionalText(120),
+  notes: optionalText(300),
+});
+
+export const leaveSchema = z
+  .object({
+    leave_type: z.enum(["annual", "sick", "emergency", "off_day", "unpaid", "other"], { error: "Choose a leave type" }),
+    start_date: date("First day"),
+    end_date: date("Last day"),
+    reason: optionalText(500),
+  })
+  .refine((v) => v.end_date >= v.start_date, { message: "The last day must be on or after the first day", path: ["end_date"] });
+
+export const ownerLeaveSchema = leaveSchema.and(z.object({ member_id: uuid("team member") }));
+
+export const boatPassSchema = z
+  .object({
+    travel_date: date("Travel date"),
+    depart_time: time,
+    return_date: z.string().optional().transform((v) => (v ? v : null)).pipe(z.string().regex(/^\d{4}-\d{2}-\d{2}$/).nullable()),
+    return_time: time,
+    destination: requiredText("Destination", 120),
+    reason: optionalText(500),
+  })
+  .refine((v) => !v.return_date || v.return_date >= v.travel_date, { message: "Return must be on or after the travel date", path: ["return_date"] });
+
+export const ownerBoatPassSchema = boatPassSchema.and(z.object({ member_id: uuid("team member") }));
+
+export const memberScheduleSchema = z.object({
+  annual_leave_days: z.coerce.number({ error: "Enter a number" }).int().min(0, "At least 0").max(366),
+});

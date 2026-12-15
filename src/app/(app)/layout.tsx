@@ -13,12 +13,14 @@ export default async function AppLayout({ children }: { children: React.ReactNod
   const supabase = await createClient();
   // Time-based reminders (throttled in the database to once every 10 minutes) run
   // alongside the page data instead of before it.
-  const [, sub, unreadRes, recentRes, reqRes] = await Promise.all([
+  const [, sub, unreadRes, recentRes, reqRes, leaveRes, boatRes] = await Promise.all([
     supabase.rpc("generate_notifications", { p_force: false }),
     getSubscription(),
     supabase.from("notifications").select("id", { count: "exact", head: true }).is("read_at", null),
     supabase.from("notifications").select("*").order("created_at", { ascending: false }).limit(8),
     supabase.from("service_requests").select("id", { count: "exact", head: true }).eq("status", "new"),
+    supabase.from("leave_requests").select("id", { count: "exact", head: true }).eq("status", "pending"),
+    supabase.from("boat_passes").select("id", { count: "exact", head: true }).eq("status", "pending"),
   ]);
 
   let banner: React.ReactNode = null;
@@ -43,7 +45,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
 
   return (
     <AppShell
-      user={{ name: profile.full_name, email: profile.email, isAdmin: profile.role === "admin", company: profile.company_name, openRequests: reqRes.count ?? 0 }}
+      user={{ name: profile.full_name, email: profile.email, isAdmin: profile.role === "admin", company: profile.company_name, openRequests: reqRes.count ?? 0, teamPending: (leaveRes.count ?? 0) + (boatRes.count ?? 0) }}
       unread={unreadRes.count ?? 0}
       recent={(recentRes.data as Notification[]) ?? []}
       banner={banner}

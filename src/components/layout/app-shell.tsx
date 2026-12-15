@@ -14,7 +14,7 @@ import type { Notification } from "@/lib/types";
 
 type ShellProps = {
   children: React.ReactNode;
-  user: { name: string; email: string; isAdmin: boolean; company: string | null; openRequests?: number };
+  user: { name: string; email: string; isAdmin: boolean; company: string | null; openRequests?: number; teamPending?: number };
   unread: number;
   recent: Notification[];
   banner?: React.ReactNode;
@@ -54,7 +54,7 @@ function SidebarContent({ user, onNavigate }: { user: ShellProps["user"]; onNavi
       </div>
       <nav className="flex-1 space-y-0.5 overflow-y-auto px-3 py-3 scrollbar-thin" aria-label="Main">
         {NAV_MAIN.map((i) => (
-          <NavLink key={i.href} {...i} onNavigate={onNavigate} count={i.href === "/requests" ? user.openRequests : undefined} />
+          <NavLink key={i.href} {...i} onNavigate={onNavigate} count={i.href === "/requests" ? user.openRequests : i.href === "/team" ? user.teamPending : undefined} />
         ))}
         <div className="my-3 border-t border-white/10" />
         {NAV_SECONDARY.map((i) => (
