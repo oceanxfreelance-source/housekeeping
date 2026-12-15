@@ -45,7 +45,7 @@ export function RoomForm({
         <FormField name="capacity" label="Capacity (guests)" required>
           <Input id="capacity" name="capacity" type="number" min={1} max={50} defaultValue={room?.capacity ?? 2} />
         </FormField>
-        <FormField name="designation" label="Villa designation" hint="Standby, Show or Audit villas are shown separately on the dashboard while empty" className="sm:col-span-2">
+        <FormField name="designation" label="Villa designation" hint="Standby, Show, Audit or Shutdown villas are shown separately on the dashboard while empty" className="sm:col-span-2">
           <Select id="designation" name="designation" defaultValue={room?.designation ?? ""}>
             <option value="">None (normal room)</option>
             {Object.entries(ROOM_DESIGNATION).map(([k, v]) => (

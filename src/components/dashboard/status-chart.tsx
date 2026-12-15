@@ -14,6 +14,7 @@ const COLORS: Record<RoomStatus, string> = {
   standby: "#a78bfa",
   show_villa: "#fb923c",
   audit_villa: "#334e68",
+  shutdown_villa: "#475569",
   maintenance: "#94a3b8",
 };
 

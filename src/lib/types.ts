@@ -15,7 +15,7 @@ export type TaskType =
   | "shutdown"
   | "other";
 export type SkipReason = "refused" | "dnd";
-export type RoomDesignation = "standby" | "show" | "audit";
+export type RoomDesignation = "standby" | "show" | "audit" | "shutdown";
 export type MaintenanceStatus = "open" | "in_progress" | "resolved";
 export type BillingCycle = "monthly" | "annual";
 export type PaymentStatus = "submitted" | "verified" | "rejected";
@@ -34,6 +34,7 @@ export type RoomStatus =
   | "show_villa"
   | "audit_villa"
   | "standby"
+  | "shutdown_villa"
   | "maintenance";
 
 export interface Profile {
@@ -272,6 +273,7 @@ export interface DashboardSummary {
   standby_rooms?: number;
   show_rooms?: number;
   audit_rooms?: number;
+  shutdown_rooms?: number;
   refused_today?: number;
   dnd_skipped_today?: number;
   status_breakdown: Partial<Record<RoomStatus, number>>;

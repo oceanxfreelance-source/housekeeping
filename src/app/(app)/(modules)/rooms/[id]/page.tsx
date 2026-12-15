@@ -96,7 +96,7 @@ export default async function RoomPage({ params, searchParams }: { params: Promi
           <ActionButton variant={room.make_up_requested ? "primary" : "secondary"} action={setRoomFlag.bind(null, id, "make_up_requested", !room.make_up_requested)}>
             <SprayCan /> {room.make_up_requested ? "Clear Make Up Room" : "Make Up Room"}
           </ActionButton>
-          <DialogButton variant="secondary" title={`Villa designation for room ${room.room_number}`} description="Standby, Show and Audit villas get their own tiles on the dashboard while they are empty." label={<><Tag /> {room.designation ? ROOM_DESIGNATION[room.designation].label : "Standby / Show / Audit"}</>}>
+          <DialogButton variant="secondary" title={`Villa designation for room ${room.room_number}`} description="Standby, Show, Audit and Shutdown villas get their own tiles on the dashboard while they are empty." label={<><Tag /> {room.designation ? ROOM_DESIGNATION[room.designation].label : "Standby / Show / Audit / Shutdown"}</>}>
             <DesignationPicker roomId={id} current={room.designation ?? null} />
           </DialogButton>
           <ActionButton variant="secondary" action={setOutOfService.bind(null, id, !room.out_of_service)}

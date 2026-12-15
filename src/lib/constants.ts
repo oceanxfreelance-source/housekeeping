@@ -13,12 +13,13 @@ export const ROOM_STATUS: Record<RoomStatus, { label: string; tone: Tone; descri
   show_villa: { label: "Show villa", tone: "orange", description: "Kept ready for showing to guests" },
   audit_villa: { label: "Audit villa", tone: "navy", description: "Set aside for inspection or audit" },
   standby: { label: "Standby (STB)", tone: "violet", description: "Ready and held on standby" },
+  shutdown_villa: { label: "Shutdown villa", tone: "slate", description: "Closed off, not in use" },
   maintenance: { label: "Out of order", tone: "slate", description: "Out of order (OOO), not for sale" },
 };
 
 export const ROOM_STATUS_ORDER: RoomStatus[] = [
   "available", "occupied", "arrival_today", "departure_today",
-  "cleaning_required", "cleaning_in_progress", "cleaned", "standby", "show_villa", "audit_villa", "maintenance",
+  "cleaning_required", "cleaning_in_progress", "cleaned", "standby", "show_villa", "audit_villa", "shutdown_villa", "maintenance",
 ];
 
 export const STAY_STATUS: Record<StayStatus, { label: string; tone: Tone }> = {
@@ -68,6 +69,7 @@ export const ROOM_DESIGNATION: Record<RoomDesignation, { label: string; descript
   standby: { label: "Standby (STB)", description: "Ready and held on standby" },
   show: { label: "Show villa", description: "Kept ready for showing to guests" },
   audit: { label: "Audit villa", description: "Set aside for inspection or audit" },
+  shutdown: { label: "Shutdown villa", description: "Closed off, not in use and not counted as vacant" },
 };
 
 export const MAINTENANCE_STATUS: Record<MaintenanceStatus, { label: string; tone: Tone }> = {

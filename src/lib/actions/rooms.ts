@@ -84,13 +84,13 @@ export async function setOutOfService(roomId: string, value: boolean): Promise<A
   });
 }
 
-export async function setDesignation(roomId: string, value: "standby" | "show" | "audit" | null): Promise<ActionState> {
-  if (value !== null && !["standby", "show", "audit"].includes(value)) return { error: "Choose Standby, Show or Audit" };
+export async function setDesignation(roomId: string, value: "standby" | "show" | "audit" | "shutdown" | null): Promise<ActionState> {
+  if (value !== null && !["standby", "show", "audit", "shutdown"].includes(value)) return { error: "Choose Standby, Show, Audit or Shutdown" };
   return withUser(async ({ supabase }) => {
     const { error } = await supabase.from("rooms").update({ designation: value }).eq("id", roomId);
     if (error) return { error: dbError(error) };
     revalidatePath("/", "layout");
-    const names = { standby: "Standby (STB)", show: "Show villa", audit: "Audit villa" } as const;
+    const names = { standby: "Standby (STB)", show: "Show villa", audit: "Audit villa", shutdown: "Shutdown villa" } as const;
     return { ok: true, message: value ? `Marked as ${names[value]}` : "Villa designation cleared" };
   });
 }

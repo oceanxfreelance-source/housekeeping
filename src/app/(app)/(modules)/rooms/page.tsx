@@ -31,7 +31,7 @@ export default async function RoomsPage({ searchParams }: { searchParams: Promis
   const { data } = await q;
   const all = (data as RoomOverview[]) ?? [];
   const status = sp.status as RoomStatus | "vacant" | undefined;
-  const isVacant = (r: RoomOverview) => !r.current_stay_id && !r.out_of_service;
+  const isVacant = (r: RoomOverview) => !r.current_stay_id && !r.out_of_service && r.designation !== "shutdown";
   const rooms = status === "vacant" ? all.filter(isVacant) : status && ROOM_STATUS[status] ? all.filter((r) => r.status === status) : all;
   const view = sp.view === "list" ? "list" : "grid";
   const counts = all.reduce<Record<string, number>>((a, r) => ((a[r.status] = (a[r.status] ?? 0) + 1), a), {});

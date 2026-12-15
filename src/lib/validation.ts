@@ -46,7 +46,7 @@ export const roomSchema = z.object({
   maintenance_notes: optionalText(2000),
   out_of_service: checkbox,
   designation: z
-    .enum(["", "standby", "show", "audit"])
+    .enum(["", "standby", "show", "audit", "shutdown"])
     .optional()
     .transform((v) => (v ? v : null)),
 });
