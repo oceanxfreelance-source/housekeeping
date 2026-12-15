@@ -1,12 +1,12 @@
 "use client";
 import * as React from "react";
-import { CheckCircle2, Play, RotateCcw, UserPlus, XCircle } from "lucide-react";
+import { Ban, CheckCircle2, MoonStar, Play, RotateCcw, UserPlus, XCircle } from "lucide-react";
 import { ActionButton } from "@/components/ui/action-button";
 import { ActionForm, FormActions, FormField, SubmitButton } from "@/components/ui/action-form";
 import { Button } from "@/components/ui/button";
 import { Dialog } from "@/components/ui/dialog";
 import { Input, Textarea } from "@/components/ui/input";
-import { assignTask, cancelCleaning, completeCleaning, reopenTask, startCleaning } from "@/lib/actions/housekeeping";
+import { assignTask, cancelCleaning, completeCleaning, reopenTask, skipCleaning, startCleaning } from "@/lib/actions/housekeeping";
 import type { TaskStatus } from "@/lib/types";
 import { LiveTimer } from "./live-timer";
 
@@ -50,6 +50,21 @@ export function AssignButton({ taskId, current, size = "md" }: { taskId: string;
   );
 }
 
+function SkipButtons({ taskId, size }: { taskId: string; size: "sm" | "md" }) {
+  return (
+    <>
+      <ActionButton size={size} variant="ghost" className="text-rose-700" action={skipCleaning.bind(null, taskId, "refused")}
+        confirm={{ title: "Guest refused service?", description: "The task is logged as not done (Refused). You can reopen it later." , confirmLabel: "Log as refused" }}>
+        <Ban /> Refused
+      </ActionButton>
+      <ActionButton size={size} variant="ghost" className="text-violet-700" action={skipCleaning.bind(null, taskId, "dnd")}
+        confirm={{ title: "Room on Do Not Disturb?", description: "The task is logged as not done (DND) and the room's Do Not Disturb flag is turned on. You can reopen it later.", confirmLabel: "Log as DND" }}>
+        <MoonStar /> DND
+      </ActionButton>
+    </>
+  );
+}
+
 export function TaskActions({
   task,
   size = "md",
@@ -64,6 +79,7 @@ export function TaskActions({
       <div className="flex flex-wrap items-center gap-2">
         <ActionButton size={size} variant="primary" action={startCleaning.bind(null, task.id)}><Play /> Start cleaning</ActionButton>
         {!compact && <AssignButton taskId={task.id} current={task.assigned_to} size={size} />}
+        {!compact && <SkipButtons taskId={task.id} size={size} />}
         {!compact && (
           <ActionButton size={size} variant="ghost" action={cancelCleaning.bind(null, task.id)}
             confirm={{ title: "Cancel this cleaning task?", description: "The room's housekeeping status is not changed.", confirmLabel: "Cancel task", danger: true }}>
@@ -83,6 +99,7 @@ export function TaskActions({
           </span>
         )}
         <CompleteButton taskId={task.id} size={size} />
+        {!compact && <SkipButtons taskId={task.id} size={size} />}
         {!compact && (
           <ActionButton size={size} variant="ghost" action={cancelCleaning.bind(null, task.id)}
             confirm={{ title: "Stop and cancel cleaning?", description: "The room will go back to 'cleaning required'.", confirmLabel: "Cancel cleaning", danger: true }}>

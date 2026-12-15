@@ -80,6 +80,17 @@ export async function setOutOfService(roomId: string, value: boolean): Promise<A
     const { error } = await supabase.from("rooms").update({ out_of_service: value }).eq("id", roomId);
     if (error) return { error: dbError(error) };
     revalidatePath(`/rooms/${roomId}`);
-    return { ok: true, message: value ? "Room marked out of service" : "Room returned to service" };
+    return { ok: true, message: value ? "Room marked out of order" : "Room returned to service" };
+  });
+}
+
+export async function setDesignation(roomId: string, value: "standby" | "show" | "audit" | null): Promise<ActionState> {
+  if (value !== null && !["standby", "show", "audit"].includes(value)) return { error: "Choose Standby, Show or Audit" };
+  return withUser(async ({ supabase }) => {
+    const { error } = await supabase.from("rooms").update({ designation: value }).eq("id", roomId);
+    if (error) return { error: dbError(error) };
+    revalidatePath("/", "layout");
+    const names = { standby: "Standby (STB)", show: "Show villa", audit: "Audit villa" } as const;
+    return { ok: true, message: value ? `Marked as ${names[value]}` : "Villa designation cleared" };
   });
 }

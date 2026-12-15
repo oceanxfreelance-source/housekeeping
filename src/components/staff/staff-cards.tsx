@@ -1,5 +1,5 @@
 "use client";
-import { Check, CirclePlay, Hand, MoonStar, SprayCan, TriangleAlert, Wrench } from "lucide-react";
+import { Check, CirclePlay, Hand, MoonStar, RotateCcw, SprayCan, TriangleAlert, Wrench } from "lucide-react";
 import { ActionButton } from "@/components/ui/action-button";
 import { ActionForm, FormActions, FormField, SubmitButton } from "@/components/ui/action-form";
 import { Button } from "@/components/ui/button";
@@ -11,7 +11,8 @@ import { RoomFlags, DndChip } from "@/components/rooms/room-flags";
 import { RequestIcon } from "@/components/requests/request-icon";
 import { PriorityBadge, RoomStatusBadge } from "@/components/ui/status";
 import { staffCompleteTask, staffReportIssue, staffRequest, staffSetFlag, staffTask } from "@/lib/actions/staff";
-import { REQUEST_CATEGORY, REQUEST_STATUS, TASK_TYPE } from "@/lib/constants";
+import { REQUEST_CATEGORY, REQUEST_STATUS, SKIP_REASON, TASK_TYPE } from "@/lib/constants";
+import { SkipToggle, SwipeSkip } from "@/components/housekeeping/swipe-skip";
 import { formatDuration, timeAgo } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import type { StaffRequest, StaffRoom, StaffTask } from "./staff-types";
@@ -32,9 +33,12 @@ function CompleteForm({ taskId }: { taskId: string }) {
 }
 
 export function TaskCard({ task }: { task: StaffTask }) {
-  const done = task.status === "completed";
+  const skipped = task.status === "cancelled" && !!task.skip_reason;
+  const done = task.status === "completed" || task.status === "cancelled";
+  const open = task.status === "pending" || task.status === "in_progress";
   return (
-    <div className={cn("rounded-2xl bg-white p-4 shadow-card ring-1", task.status === "in_progress" ? "ring-2 ring-sky-300" : "ring-navy-100", done && "opacity-70")}>
+    <SwipeSkip enabled={open} onSkip={(reason) => staffTask(task.id, reason)} className="shadow-card">
+    <div className={cn("rounded-2xl bg-white p-4 ring-1 ring-inset", task.status === "in_progress" ? "ring-2 ring-sky-300" : "ring-navy-100", done && "opacity-70")}>
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
           <p className="text-2xl leading-none font-bold text-navy-950">{task.room_number}</p>
@@ -52,8 +56,14 @@ export function TaskCard({ task }: { task: StaffTask }) {
           <span className="size-2 animate-pulse rounded-full bg-sky-500" />Cleaning · <LiveTimer since={task.started_at} className="tabular-nums" />
         </p>
       )}
-      {done && <p className="mt-3 text-sm font-medium text-emerald-700">✓ Done{task.duration_seconds != null ? ` in ${formatDuration(task.duration_seconds)}` : ""}</p>}
-      {!done && (
+      {task.status === "completed" && <p className="mt-3 text-sm font-medium text-emerald-700">✓ Done{task.duration_seconds != null ? ` in ${formatDuration(task.duration_seconds)}` : ""}</p>}
+      {skipped && task.skip_reason && (
+        <div className="mt-3 flex items-center justify-between gap-2">
+          <Badge tone={SKIP_REASON[task.skip_reason].tone} dot>{SKIP_REASON[task.skip_reason].label} · {SKIP_REASON[task.skip_reason].description}</Badge>
+          <ActionButton size="sm" variant="secondary" action={staffTask.bind(null, task.id, "reopen")}><RotateCcw />Undo</ActionButton>
+        </div>
+      )}
+      {open && (
         <div className="mt-4 grid grid-cols-1 gap-2">
           {task.status === "pending" && (
             <ActionButton size="lg" variant="accent" className="w-full" action={staffTask.bind(null, task.id, "start")}
@@ -66,9 +76,14 @@ export function TaskCard({ task }: { task: StaffTask }) {
               <CompleteForm taskId={task.id} />
             </DialogButton>
           )}
+          <p className="flex items-center justify-between pt-1 text-xs text-navy-400">
+            <span>Swipe left if guest refused or DND</span>
+            <SkipToggle />
+          </p>
         </div>
       )}
     </div>
+    </SwipeSkip>
   );
 }
 

@@ -1,21 +1,24 @@
-import type { RoomStatus, StayStatus, TaskPriority, TaskStatus, TaskType, MaintenanceStatus, SubscriptionStatus, PaymentStatus, RequestStatus, RequestCategory, StaffRole } from "./types";
+import type { RoomStatus, StayStatus, TaskPriority, TaskStatus, TaskType, SkipReason, RoomDesignation, MaintenanceStatus, SubscriptionStatus, PaymentStatus, RequestStatus, RequestCategory, StaffRole } from "./types";
 
 export type Tone = "green" | "blue" | "violet" | "amber" | "rose" | "sky" | "teal" | "slate" | "navy" | "orange";
 
 export const ROOM_STATUS: Record<RoomStatus, { label: string; tone: Tone; description: string }> = {
-  available: { label: "Available", tone: "green", description: "Clean and ready for guests" },
+  available: { label: "Vacant clean", tone: "green", description: "Empty, clean and ready for guests" },
   occupied: { label: "Occupied", tone: "blue", description: "Guest currently checked in" },
   arrival_today: { label: "Arrival Today", tone: "violet", description: "Guest expected to arrive today" },
   departure_today: { label: "Departure Today", tone: "amber", description: "Guest due to check out" },
   cleaning_required: { label: "Cleaning Required", tone: "rose", description: "Needs cleaning before next guest" },
   cleaning_in_progress: { label: "Cleaning In Progress", tone: "sky", description: "Housekeeping is cleaning now" },
   cleaned: { label: "Cleaned", tone: "teal", description: "Cleaned today and ready" },
-  maintenance: { label: "Maintenance", tone: "slate", description: "Out of service" },
+  show_villa: { label: "Show villa", tone: "orange", description: "Kept ready for showing to guests" },
+  audit_villa: { label: "Audit villa", tone: "navy", description: "Set aside for inspection or audit" },
+  standby: { label: "Standby (STB)", tone: "violet", description: "Ready and held on standby" },
+  maintenance: { label: "Out of order", tone: "slate", description: "Out of order (OOO), not for sale" },
 };
 
 export const ROOM_STATUS_ORDER: RoomStatus[] = [
   "available", "occupied", "arrival_today", "departure_today",
-  "cleaning_required", "cleaning_in_progress", "cleaned", "maintenance",
+  "cleaning_required", "cleaning_in_progress", "cleaned", "standby", "show_villa", "audit_villa", "maintenance",
 ];
 
 export const STAY_STATUS: Record<StayStatus, { label: string; tone: Tone }> = {
@@ -41,11 +44,29 @@ export const TASK_PRIORITY: Record<TaskPriority, { label: string; tone: Tone }> 
 };
 
 export const TASK_TYPE: Record<TaskType, string> = {
-  checkout: "Check-out clean",
-  stayover: "Stay-over service",
-  pre_arrival: "Pre-arrival prep",
+  checkout: "Check-out clean (Departure)",
+  back_to_back: "Back to back (BTB)",
+  stayover: "Stay-over service (Occupied)",
+  pre_arrival: "Pre-arrival prep (Arrival)",
   deep_clean: "Deep clean",
+  standby: "Standby (STB)",
+  audit: "Audit villa",
+  show: "Show villa",
+  vacant: "Vacant",
   other: "Other",
+};
+
+export const TASK_TYPES = Object.keys(TASK_TYPE) as TaskType[];
+
+export const SKIP_REASON: Record<SkipReason, { label: string; tone: Tone; description: string }> = {
+  refused: { label: "Refused", tone: "rose", description: "Guest refused service" },
+  dnd: { label: "DND", tone: "violet", description: "Do Not Disturb, service skipped" },
+};
+
+export const ROOM_DESIGNATION: Record<RoomDesignation, { label: string; description: string }> = {
+  standby: { label: "Standby (STB)", description: "Ready and held on standby" },
+  show: { label: "Show villa", description: "Kept ready for showing to guests" },
+  audit: { label: "Audit villa", description: "Set aside for inspection or audit" },
 };
 
 export const MAINTENANCE_STATUS: Record<MaintenanceStatus, { label: string; tone: Tone }> = {

@@ -19,9 +19,10 @@ import { ActivityList } from "@/components/rooms/activity-list";
 import { deleteRoom, setOutOfService } from "@/lib/actions/rooms";
 import { regenerateRoomQr, setRoomFlag } from "@/lib/actions/requests";
 import { RoomFlags } from "@/components/rooms/room-flags";
-import { BellRing, MoonStar, QrCode, RefreshCw } from "lucide-react";
+import { DesignationPicker } from "@/components/rooms/designation-picker";
+import { BellRing, MoonStar, QrCode, RefreshCw, Tag } from "lucide-react";
 import { resolveMaintenance } from "@/lib/actions/maintenance";
-import { ROOM_STATUS, TASK_TYPE } from "@/lib/constants";
+import { ROOM_DESIGNATION, ROOM_STATUS, TASK_TYPE } from "@/lib/constants";
 import { STAY_SELECT, TASK_SELECT, type StayRow, type TaskRow } from "@/lib/queries";
 import { formatDate, formatDateTime, formatDuration, nights } from "@/lib/format";
 import { isUuid } from "@/lib/utils";
@@ -95,9 +96,12 @@ export default async function RoomPage({ params, searchParams }: { params: Promi
           <ActionButton variant={room.make_up_requested ? "primary" : "secondary"} action={setRoomFlag.bind(null, id, "make_up_requested", !room.make_up_requested)}>
             <SprayCan /> {room.make_up_requested ? "Clear Make Up Room" : "Make Up Room"}
           </ActionButton>
+          <DialogButton variant="secondary" title={`Villa designation for room ${room.room_number}`} description="Standby, Show and Audit villas get their own tiles on the dashboard while they are empty." label={<><Tag /> {room.designation ? ROOM_DESIGNATION[room.designation].label : "Standby / Show / Audit"}</>}>
+            <DesignationPicker roomId={id} current={room.designation ?? null} />
+          </DialogButton>
           <ActionButton variant="secondary" action={setOutOfService.bind(null, id, !room.out_of_service)}
-            confirm={room.out_of_service ? undefined : { title: "Take room out of service?", description: "The room is shown as Maintenance and cannot be checked in or cleaned until returned to service." }}>
-            <Wrench /> {room.out_of_service ? "Return to service" : "Mark maintenance"}
+            confirm={room.out_of_service ? undefined : { title: "Mark room out of order?", description: "The room is shown as Out of order (OOO) and cannot be checked in or cleaned until returned to service." }}>
+            <Wrench /> {room.out_of_service ? "Return to service" : "Mark out of order"}
           </ActionButton>
           <ButtonLink href={`/rooms/${id}?tab=history`} variant="ghost"><History /> View history</ButtonLink>
         </div>
@@ -208,7 +212,7 @@ export default async function RoomPage({ params, searchParams }: { params: Promi
                   <tr key={t.id}>
                     <Td><Link href={`/housekeeping/${t.id}`} className="font-medium text-navy-900 hover:text-ocean-700">{formatDate(t.scheduled_date)}</Link></Td>
                     <Td>{TASK_TYPE[t.task_type]} <PriorityBadge priority={t.priority} /></Td>
-                    <Td><TaskStatusBadge status={t.status} /></Td>
+                    <Td><TaskStatusBadge status={t.status} skipReason={t.skip_reason} /></Td>
                     <Td>{t.assigned_to ?? "—"}</Td>
                     <Td>{formatDateTime(t.started_at, tz)}</Td>
                     <Td>{formatDateTime(t.completed_at, tz)}</Td>

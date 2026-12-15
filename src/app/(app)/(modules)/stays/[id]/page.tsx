@@ -85,7 +85,7 @@ export default async function StayPage({ params }: { params: Promise<{ id: strin
                   <li key={t.id}>
                     <Link href={`/housekeeping/${t.id}`} className="flex items-center justify-between gap-3 px-5 py-3 hover:bg-navy-50/50">
                       <span className="text-sm"><span className="font-medium">{TASK_TYPE[t.task_type]}</span> · {formatDate(t.scheduled_date)}{t.assigned_to ? ` · ${t.assigned_to}` : ""}</span>
-                      <span className="flex items-center gap-2">{t.duration_seconds != null && <span className="text-xs text-navy-500">{formatDuration(t.duration_seconds)}</span>}<TaskStatusBadge status={t.status} /></span>
+                      <span className="flex items-center gap-2">{t.duration_seconds != null && <span className="text-xs text-navy-500">{formatDuration(t.duration_seconds)}</span>}<TaskStatusBadge status={t.status} skipReason={t.skip_reason} /></span>
                     </Link>
                   </li>
                 ))}

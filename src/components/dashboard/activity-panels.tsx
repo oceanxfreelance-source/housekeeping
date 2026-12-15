@@ -88,7 +88,7 @@ export function CleaningPanel({ a, multi }: { a: Activity; multi: boolean }) {
             const overdue = t.status === "pending" && t.scheduled_date < (a.today.get(t.property_id) ?? "");
             return (
               <Row key={t.id} href={`/housekeeping/${t.id}`}
-                title={<span className="flex flex-wrap items-center gap-1.5">Room {t.room.room_number} <TaskStatusBadge status={t.status} /><PriorityBadge priority={t.priority} />{overdue && <Badge tone="rose">Overdue</Badge>}</span>}
+                title={<span className="flex flex-wrap items-center gap-1.5">Room {t.room.room_number} <TaskStatusBadge status={t.status} skipReason={t.skip_reason} /><PriorityBadge priority={t.priority} />{overdue && <Badge tone="rose">Overdue</Badge>}</span>}
                 sub={`${TASK_TYPE[t.task_type]}${multi ? ` · ${t.property.name}` : ""} · ${t.assigned_to ? `Assigned to ${t.assigned_to}` : "Unassigned"}`}
                 right={<TaskActions task={t} size="sm" compact />} />
             );

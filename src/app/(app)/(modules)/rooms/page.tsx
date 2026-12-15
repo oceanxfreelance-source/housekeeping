@@ -30,8 +30,9 @@ export default async function RoomsPage({ searchParams }: { searchParams: Promis
   if (term) q = q.or(`room_number.ilike.%${term}%,name.ilike.%${term}%,room_type.ilike.%${term}%,current_guest_name.ilike.%${term}%`);
   const { data } = await q;
   const all = (data as RoomOverview[]) ?? [];
-  const status = sp.status as RoomStatus | undefined;
-  const rooms = status && ROOM_STATUS[status] ? all.filter((r) => r.status === status) : all;
+  const status = sp.status as RoomStatus | "vacant" | undefined;
+  const isVacant = (r: RoomOverview) => !r.current_stay_id && !r.out_of_service;
+  const rooms = status === "vacant" ? all.filter(isVacant) : status && ROOM_STATUS[status] ? all.filter((r) => r.status === status) : all;
   const view = sp.view === "list" ? "list" : "grid";
   const counts = all.reduce<Record<string, number>>((a, r) => ((a[r.status] = (a[r.status] ?? 0) + 1), a), {});
   const qs = (extra: Record<string, string | undefined>) => {
@@ -66,6 +67,9 @@ export default async function RoomsPage({ searchParams }: { searchParams: Promis
       <div className="mb-4 flex gap-2 overflow-x-auto pb-1 scrollbar-thin">
         <Link href={qs({ status: undefined })} scroll={false} className={cn("shrink-0 rounded-full px-3 py-1.5 text-xs font-medium ring-1 ring-inset", !status ? "bg-navy-900 text-white ring-navy-900" : "bg-white text-navy-600 ring-navy-200 hover:bg-navy-50")}>
           All <span className="opacity-70">{all.length}</span>
+        </Link>
+        <Link href={qs({ status: "vacant" })} scroll={false} className={cn("shrink-0 rounded-full px-3 py-1.5 text-xs font-medium ring-1 ring-inset", status === "vacant" ? "bg-navy-900 text-white ring-navy-900" : "bg-white text-navy-600 ring-navy-200 hover:bg-navy-50")}>
+          Vacant <span className="opacity-70">{all.filter(isVacant).length}</span>
         </Link>
         {ROOM_STATUS_ORDER.map((s) => (
           <Link key={s} href={qs({ status: s })} scroll={false} className={cn("shrink-0 rounded-full px-3 py-1.5 text-xs font-medium ring-1 ring-inset", status === s ? "bg-navy-900 text-white ring-navy-900" : "bg-white text-navy-600 ring-navy-200 hover:bg-navy-50")}>

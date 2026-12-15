@@ -27,9 +27,9 @@ export default async function StaffPage({ searchParams }: { searchParams: Promis
   const tasks = home.tasks ?? [];
   const requests = home.requests ?? [];
   const rooms = home.rooms ?? [];
-  const openTasks = tasks.filter((t) => t.status !== "completed");
+  const openTasks = tasks.filter((t) => t.status === "pending" || t.status === "in_progress");
   const openRequests = requests.filter((r) => r.status !== "completed");
-  const doneToday = tasks.length - openTasks.length + requests.length - openRequests.length;
+  const doneToday = tasks.filter((t) => t.status === "completed").length + requests.length - openRequests.length;
   const tab = rawTab === "requests" || rawTab === "rooms" ? rawTab : openRequests.some((r) => r.status === "new") && rawTab !== "tasks" ? "requests" : "tasks";
   const multi = new Set(rooms.map((r) => r.property_name)).size > 1;
 

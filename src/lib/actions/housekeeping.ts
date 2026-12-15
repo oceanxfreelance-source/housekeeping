@@ -101,3 +101,13 @@ export async function deleteTask(taskId: string): Promise<ActionState> {
     return { ok: true, message: "Task deleted", redirectTo: "/housekeeping" };
   });
 }
+
+export async function skipCleaning(taskId: string, reason: "refused" | "dnd"): Promise<ActionState> {
+  if (reason !== "refused" && reason !== "dnd") return { error: "Choose Refused or DND" };
+  return withUser(async ({ supabase }) => {
+    const { error } = await supabase.rpc("skip_cleaning", { p_task_id: taskId, p_reason: reason, p_notes: null });
+    if (error) return { error: dbError(error) };
+    refresh();
+    return { ok: true, message: reason === "refused" ? "Logged: guest refused service" : "Logged: Do Not Disturb, service skipped" };
+  });
+}

@@ -12,6 +12,8 @@ import { LinkTabs } from "@/components/ui/tabs";
 import { DateFilter, FilterBar, SearchFilter, SelectFilter } from "@/components/ui/filters";
 import { PriorityBadge, TaskStatusBadge } from "@/components/ui/status";
 import { TaskActions } from "@/components/housekeeping/task-actions";
+import { OwnerSwipeCard } from "@/components/housekeeping/owner-swipe-card";
+import { SkipToggle } from "@/components/housekeeping/swipe-skip";
 import { TASK_SELECT, type TaskRow } from "@/lib/queries";
 import { TASK_TYPE } from "@/lib/constants";
 import { formatDuration, formatTime, relativeDay, todayIn } from "@/lib/format";
@@ -72,14 +74,15 @@ export default async function HousekeepingPage({ searchParams }: { searchParams:
             const td = today.get(t.property_id) ?? t.scheduled_date;
             const overdue = t.status === "pending" && t.scheduled_date < td;
             return (
-              <Card key={t.id} className="flex flex-col p-4">
+              <OwnerSwipeCard key={t.id} taskId={t.id} enabled={t.status === "pending" || t.status === "in_progress"}>
+              <Card className="flex h-full flex-col p-4">
                 <div className="flex items-start justify-between gap-3">
                   <Link href={`/housekeeping/${t.id}`} className="min-w-0 hover:opacity-80">
                     <p className="text-lg font-semibold text-navy-950">Room {t.room.room_number}</p>
                     {(t.status === "pending" || t.status === "in_progress") && <RoomFlags className="mt-1" dnd={t.room.dnd} makeUp={t.room.make_up_requested} vip={t.stay?.guest?.vip} />}
                     <p className="truncate text-xs text-navy-500">{TASK_TYPE[t.task_type]}{multi ? ` · ${t.property.name}` : ""}{t.stay?.guest ? ` · ${t.stay.guest.full_name}` : ""}</p>
                   </Link>
-                  <div className="flex shrink-0 flex-wrap justify-end gap-1.5"><PriorityBadge priority={t.priority} /><TaskStatusBadge status={t.status} /></div>
+                  <div className="flex shrink-0 flex-wrap justify-end gap-1.5"><PriorityBadge priority={t.priority} /><TaskStatusBadge status={t.status} skipReason={t.skip_reason} /></div>
                 </div>
                 <div className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-xs text-navy-600">
                   <span className={overdue ? "font-semibold text-rose-600" : undefined}>{relativeDay(t.scheduled_date, td)}{overdue && " · overdue"}</span>
@@ -89,8 +92,17 @@ export default async function HousekeepingPage({ searchParams }: { searchParams:
                   {t.duration_seconds != null && <Badge tone="green">{formatDuration(t.duration_seconds)}</Badge>}
                 </div>
                 {t.notes && <p className="mt-2 line-clamp-2 text-xs text-navy-500">{t.notes}</p>}
-                {(t.status === "pending" || t.status === "in_progress") && <div className="mt-4 border-t border-navy-50 pt-3"><TaskActions task={t} size="sm" compact /></div>}
+                {(t.status === "pending" || t.status === "in_progress") && (
+                  <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-navy-50 pt-3">
+                    <TaskActions task={t} size="sm" compact />
+                    <SkipToggle />
+                  </div>
+                )}
+                {t.status === "cancelled" && t.skip_reason && (
+                  <div className="mt-4 border-t border-navy-50 pt-3"><TaskActions task={t} size="sm" /></div>
+                )}
               </Card>
+              </OwnerSwipeCard>
             );
           })}
         </div>

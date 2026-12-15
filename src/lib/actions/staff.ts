@@ -26,8 +26,16 @@ async function call(fn: string, args: Record<string, unknown>, message: string):
   }
 }
 
-export async function staffTask(taskId: string, action: "claim" | "start" | "complete"): Promise<ActionState> {
-  const msg = { claim: "Task is yours", start: "Cleaning started — timer running", complete: "Room cleaned. Great job!" }[action];
+export async function staffTask(taskId: string, action: "claim" | "start" | "complete" | "refused" | "dnd" | "reopen"): Promise<ActionState> {
+  const msg = {
+    claim: "Task is yours",
+    start: "Cleaning started — timer running",
+    complete: "Room cleaned. Great job!",
+    refused: "Logged: guest refused service",
+    dnd: "Logged: Do Not Disturb, service skipped",
+    reopen: "Task is back on your list",
+  }[action];
+  if (!msg) return { error: "Unknown action" };
   return call("staff_task_action", { p_task_id: taskId, p_action: action, p_notes: null }, msg);
 }
 

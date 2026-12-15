@@ -36,7 +36,7 @@ export default async function TaskPage({ params }: { params: Promise<{ id: strin
     <>
       <PageHeader
         back={<BackLink href="/housekeeping">Housekeeping</BackLink>}
-        title={<span className="flex flex-wrap items-center gap-3">Room {t.room.room_number}<TaskStatusBadge status={t.status} /><PriorityBadge priority={t.priority} /></span>}
+        title={<span className="flex flex-wrap items-center gap-3">Room {t.room.room_number}<TaskStatusBadge status={t.status} skipReason={t.skip_reason} /><PriorityBadge priority={t.priority} /></span>}
         description={`${TASK_TYPE[t.task_type]} · ${t.property.name} · ${formatDate(t.scheduled_date, { weekday: "long" })}`}
         actions={
           <>
@@ -58,6 +58,10 @@ export default async function TaskPage({ params }: { params: Promise<{ id: strin
               </>
             ) : t.status === "pending" ? (
               <p className="text-sm text-navy-600">Tap <strong>Start cleaning</strong> when work begins. The exact start time is recorded automatically.</p>
+            ) : t.skip_reason === "refused" ? (
+              <p className="text-sm text-navy-600"><strong className="text-rose-700">Guest refused service.</strong> Logged as not done{t.skipped_at ? ` at ${formatDateTime(t.skipped_at, tz)}` : ""}. Reopen it if the guest asks for service later.</p>
+            ) : t.skip_reason === "dnd" ? (
+              <p className="text-sm text-navy-600"><strong className="text-violet-700">Do Not Disturb.</strong> Service skipped{t.skipped_at ? ` at ${formatDateTime(t.skipped_at, tz)}` : ""}. Reopen it once the guest is ready.</p>
             ) : <p className="text-sm text-navy-600">This task was cancelled.</p>}
           </div>
           <TaskActions task={t} />

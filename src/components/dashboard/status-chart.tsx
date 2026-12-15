@@ -11,6 +11,9 @@ const COLORS: Record<RoomStatus, string> = {
   cleaning_required: "#f43f5e",
   cleaning_in_progress: "#0ea5e9",
   cleaned: "#14b8a6",
+  standby: "#a78bfa",
+  show_villa: "#fb923c",
+  audit_villa: "#334e68",
   maintenance: "#94a3b8",
 };
 

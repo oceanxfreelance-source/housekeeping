@@ -2,7 +2,7 @@
 import { ActionForm, FormActions, FormField, SubmitButton } from "@/components/ui/action-form";
 import { ButtonLink } from "@/components/ui/button";
 import { Checkbox, Input, Select, Textarea } from "@/components/ui/input";
-import { ROOM_TYPES } from "@/lib/constants";
+import { ROOM_DESIGNATION, ROOM_TYPES } from "@/lib/constants";
 import type { ActionState, Property, Room } from "@/lib/types";
 
 export function RoomForm({
@@ -45,6 +45,14 @@ export function RoomForm({
         <FormField name="capacity" label="Capacity (guests)" required>
           <Input id="capacity" name="capacity" type="number" min={1} max={50} defaultValue={room?.capacity ?? 2} />
         </FormField>
+        <FormField name="designation" label="Villa designation" hint="Standby, Show or Audit villas are shown separately on the dashboard while empty" className="sm:col-span-2">
+          <Select id="designation" name="designation" defaultValue={room?.designation ?? ""}>
+            <option value="">None (normal room)</option>
+            {Object.entries(ROOM_DESIGNATION).map(([k, v]) => (
+              <option key={k} value={k}>{v.label}</option>
+            ))}
+          </Select>
+        </FormField>
         <FormField name="description" label="Description" className="sm:col-span-2">
           <Textarea id="description" name="description" defaultValue={room?.description ?? ""} rows={3} />
         </FormField>
@@ -58,7 +66,7 @@ export function RoomForm({
           <Checkbox
             name="out_of_service"
             defaultChecked={room?.out_of_service ?? false}
-            label="Out of service (maintenance)"
+            label="Out of order (OOO)"
             description="The room cannot be checked in to or cleaned until it is returned to service."
           />
         </div>

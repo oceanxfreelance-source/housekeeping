@@ -45,6 +45,10 @@ export const roomSchema = z.object({
   notes: optionalText(2000),
   maintenance_notes: optionalText(2000),
   out_of_service: checkbox,
+  designation: z
+    .enum(["", "standby", "show", "audit"])
+    .optional()
+    .transform((v) => (v ? v : null)),
 });
 
 export const guestSchema = z.object({
@@ -79,7 +83,7 @@ export const staySchema = z
 export const taskSchema = z.object({
   room_id: uuid("room"),
   stay_id: z.string().optional().transform((v) => (v ? v : null)).pipe(z.uuid().nullable()),
-  task_type: z.enum(["checkout", "stayover", "pre_arrival", "deep_clean", "other"]),
+  task_type: z.enum(["checkout", "back_to_back", "stayover", "pre_arrival", "deep_clean", "standby", "audit", "show", "vacant", "other"]),
   scheduled_date: date("Cleaning date"),
   assigned_to: optionalText(120),
   assigned_user_id: z.string().optional().transform((v) => (v ? v : null)).pipe(z.uuid().nullable()),

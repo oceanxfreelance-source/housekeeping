@@ -2,7 +2,19 @@ export type HousekeepingState = "clean" | "dirty" | "in_progress" | "cleaned";
 export type StayStatus = "reserved" | "checked_in" | "checked_out" | "cancelled" | "no_show";
 export type TaskStatus = "pending" | "in_progress" | "completed" | "cancelled";
 export type TaskPriority = "low" | "normal" | "high" | "urgent";
-export type TaskType = "checkout" | "stayover" | "pre_arrival" | "deep_clean" | "other";
+export type TaskType =
+  | "checkout"
+  | "back_to_back"
+  | "stayover"
+  | "pre_arrival"
+  | "deep_clean"
+  | "standby"
+  | "audit"
+  | "show"
+  | "vacant"
+  | "other";
+export type SkipReason = "refused" | "dnd";
+export type RoomDesignation = "standby" | "show" | "audit";
 export type MaintenanceStatus = "open" | "in_progress" | "resolved";
 export type BillingCycle = "monthly" | "annual";
 export type PaymentStatus = "submitted" | "verified" | "rejected";
@@ -18,6 +30,9 @@ export type RoomStatus =
   | "cleaning_required"
   | "cleaning_in_progress"
   | "cleaned"
+  | "show_villa"
+  | "audit_villa"
+  | "standby"
   | "maintenance";
 
 export interface Profile {
@@ -68,6 +83,7 @@ export interface Room {
   notes: string | null;
   maintenance_notes: string | null;
   out_of_service: boolean;
+  designation?: RoomDesignation | null;
   housekeeping_status: HousekeepingState;
   housekeeping_updated_at: string;
   dnd: boolean;
@@ -142,6 +158,8 @@ export interface HousekeepingTask {
   started_at: string | null;
   completed_at: string | null;
   cancelled_at: string | null;
+  skip_reason?: SkipReason | null;
+  skipped_at?: string | null;
   duration_seconds: number | null;
   created_at: string;
 }
@@ -249,6 +267,12 @@ export interface DashboardSummary {
   tasks_pending: number;
   tasks_overdue: number;
   tasks_total_today: number;
+  vacant_rooms?: number;
+  standby_rooms?: number;
+  show_rooms?: number;
+  audit_rooms?: number;
+  refused_today?: number;
+  dnd_skipped_today?: number;
   status_breakdown: Partial<Record<RoomStatus, number>>;
 }
 

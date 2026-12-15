@@ -61,7 +61,7 @@ export function StatCard({
   label: string;
   value: React.ReactNode;
   icon: LucideIcon;
-  tone?: "navy" | "ocean" | "green" | "amber" | "rose" | "violet" | "sky" | "blue";
+  tone?: "navy" | "ocean" | "green" | "amber" | "rose" | "violet" | "sky" | "blue" | "slate" | "orange" | "teal";
   hint?: React.ReactNode;
   href?: string;
 }) {
@@ -74,6 +74,9 @@ export function StatCard({
     violet: "bg-violet-50 text-violet-700",
     sky: "bg-sky-50 text-sky-700",
     blue: "bg-blue-50 text-blue-700",
+    slate: "bg-slate-100 text-slate-700",
+    orange: "bg-orange-50 text-orange-700",
+    teal: "bg-teal-50 text-teal-700",
   }[tone];
   const inner = (
     <div className="flex items-start justify-between gap-3">
